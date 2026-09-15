@@ -57,9 +57,6 @@ export default function Gallery() {
       <section className="bg-slate-900 text-white pt-32 pb-20 md:pt-36 md:pb-24 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#059669_1px,transparent_1px)] [background-size:16px_16px]"></div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <span className="text-emerald-400 text-sm font-semibold uppercase tracking-widest bg-emerald-950/60 px-4 py-1.5 rounded-full border border-emerald-800/50 inline-block mb-4">
-            Dokumentasi Visual
-          </span>
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
             Galeri & Dokumentasi PoliLand Kairagi
           </h1>

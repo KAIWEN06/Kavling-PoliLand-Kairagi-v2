@@ -28,8 +28,8 @@ const AppRoutes = () => {
         <Route path="tentang" element={<About />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path="siteplan" element={<SiteplanPage />} />
-        <Route path="progress" element={<Home />} />
-        <Route path="kontak" element={<Home />} />
+        <Route path="progress" element={<Maintenance />} />
+        <Route path="kontak" element={<Maintenance />} />
         <Route path="maintenance" element={<Maintenance />} />
         <Route path="*" element={<NotFound />} />
       </Route>

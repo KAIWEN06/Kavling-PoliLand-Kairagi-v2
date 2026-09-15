@@ -1,5 +1,7 @@
 import React from 'react';
-import heroImg from '../../assets/images/hero.jpg';
+import { Link } from 'react-router-dom';
+import heroImg from '../../assets/images/hero5.jpg';
+import logoIcon from '../../assets/icons/icons.png';
 
 export default function Footer() {
   return (
@@ -10,11 +12,18 @@ export default function Footer() {
           
           {/* Brand Info */}
           <div className="md:col-span-4 space-y-4">
-            <div className="flex items-center gap-2 text-white font-bold text-lg">
-              <div className="w-7 h-7 rounded bg-emerald-500 flex items-center justify-center font-black text-slate-950 text-xs">
-                P
+            <div className="flex items-center gap-2.5 text-white font-bold text-lg">
+              {/* Logo Lokal */}
+              <div className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden p-1 shadow-sm">
+                <img 
+                  src={logoIcon} 
+                  alt="Logo PoliLand Kairagi" 
+                  className="w-full h-full object-contain" 
+                />
               </div>
-              <span className="font-semibold tracking-wide">POLILAND <span className="text-[10px] block text-slate-400 font-normal tracking-widest -mt-1">KAIRAGI</span></span>
+              <span className="font-semibold tracking-wide">
+                POLILAND <span className="text-[10px] block text-slate-400 font-normal tracking-widest -mt-1">KAIRAGI</span>
+              </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               Investasi tanah terbaik untuk masa depan anda dan keluarga tercinta.
@@ -45,16 +54,16 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Menu Links */}
+          {/* Menu Links (Disesuaikan dengan rute AppRoutes) */}
           <div className="md:col-span-2">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Menu</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#home" className="hover:text-white transition-colors">Home</a></li>
-              <li><a href="#tentang" className="hover:text-white transition-colors">Tentang</a></li>
-              <li><a href="#gallery" className="hover:text-white transition-colors">Gallery</a></li>
-              <li><a href="#siteplan" className="hover:text-white transition-colors">Siteplan</a></li>
-              <li><a href="#progress" className="hover:text-white transition-colors">Progress</a></li>
-              <li><a href="#kontak" className="hover:text-white transition-colors">Kontak</a></li>
+              <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
+              <li><Link to="/tentang" className="hover:text-white transition-colors">Tentang</Link></li>
+              <li><Link to="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
+              <li><Link to="/siteplan" className="hover:text-white transition-colors">Siteplan</Link></li>
+              <li><Link to="/maintenance" className="hover:text-white transition-colors">Progress</Link></li>
+              <li><Link to="/maintenance" className="hover:text-white transition-colors">Kontak</Link></li>
             </ul>
           </div>
 
@@ -62,11 +71,11 @@ export default function Footer() {
           <div className="md:col-span-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Layanan</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#" className="hover:text-white transition-colors">Pembelian Kavling</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Siteplan</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Legalitas</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Cara Pembelian</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">FAQ</a></li>
+              <li><Link to="/siteplan" className="hover:text-white transition-colors">Pembelian Kavling</Link></li>
+              <li><Link to="/siteplan" className="hover:text-white transition-colors">Siteplan</Link></li>
+              <li><Link to="/tentang" className="hover:text-white transition-colors">Legalitas</Link></li>
+              <li><Link to="/tentang" className="hover:text-white transition-colors">Cara Pembelian</Link></li>
+              <li><Link to="/progress" className="hover:text-white transition-colors">Progress</Link></li>
             </ul>
           </div>
 
