@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin, FileCheck, LayoutGrid, Tag, PhoneCall, CheckCircle2, Home as HomeIcon, Award, ShieldCheck, Navigation } from 'lucide-react';
-import heroBg from '../../assets/images/hero.jpg';
+import heroBg from '../../assets/images/hero4.jpg';
 
 export default function HeroSection() {
   return (
@@ -22,11 +22,6 @@ export default function HeroSection() {
           
           {/* Left Text Column */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-block">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                KAVLING PREMIUM • SHM
-              </span>
-            </div>
             
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
               Investasi Tanah <br className="hidden sm:inline" />

@@ -1,0 +1,34 @@
+1.Jadi kalau mislakan ada pembelian UI insert data ke table lot_transactions maka Trigger snapshot dan sync status akan langsung jalan
+
+
+CONTOH:
+Ketika aplikasi/UI Anda melakukan perintah INSERT ke tabel lot_transactions, kedua trigger tersebut akan dieksekusi secara berurutan oleh database PostgreSQL/Supabase:
+
+trg_snapshot_transaction (BEFORE INSERT)
+
+Mengunci Harga & Parameter: Sebelum data benar-benar tersimpan, trigger ini mengambil harga aktif dari tabel lots (atau dari input UI jika ada diskon/DP khusus) dan otomatis menghitung final_price serta monthly_payment.
+
+Hasil: Data tersimpan di lot_transactions sebagai snapshot permanen yang tidak bisa diganggu gugat oleh perubahan harga katalog di masa depan.
+
+trg_sync_lot_status (AFTER INSERT)
+
+Mengubah Status Kavling: Setelah data transaksi berhasil tersimpan, trigger ini otomatis memperbarui baris kavling di tabel lots yang bersangkutan.
+
+Hasil: Status di lots berubah menjadi Booking atau Sold, customer_id terisi, dan tanggal (booking_date/sold_date) ter-update otomatis.
+
+
+
+// Contoh saat Customer melakukan Booking Cicilan dari UI
+const { data, error } = await supabase
+  .from('lot_transactions')
+  .insert([
+    {
+      lot_id: 4,               // ID Kavling
+      customer_id: 12,          // ID Customer
+      status: 'Booking',        // Status awal
+      payment_type: 'Installment',
+      plan_id: 4,               // Misal Tenor 12X
+      discount_amount: 1000000, // Diskon jika ada (opsional)
+      down_payment: 10000000    // DP jika ada (opsional)
+    }
+  ])

@@ -3,7 +3,7 @@ import Container from '../../components/ui/Container';
 import Button from '../../components/ui/Button';
 import CTASection from '../../components/landing/CTASection';
 import FAQSection from '../../components/landing/FAQSection';
-import heroImg from '../../assets/images/hero.jpg';
+import heroImg from '../../assets/images/hero5.jpg';
 import { 
   Calendar, 
   ShieldCheck, 
@@ -86,9 +86,6 @@ const About = () => {
         <Container className="relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-block px-3 py-1 bg-blue-600/30 text-blue-400 border border-blue-500/30 rounded-full text-xs font-semibold uppercase tracking-wider backdrop-blur-sm">
-                TENTANG POLILAND
-              </span>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
                 Membangun Investasi Masa Depan dengan Transparansi & Kepercayaan
               </h1>
