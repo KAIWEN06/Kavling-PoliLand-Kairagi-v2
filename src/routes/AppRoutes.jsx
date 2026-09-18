@@ -12,12 +12,12 @@ import Maintenance from "../pages/public/Maintenance";
 import SiteplanPage from "../pages/public/Siteplan";
 import Lot360Viewer from "../pages/public/Lot360Viewer";
 
-// 1. Tambahkan Import Komponen Autentikasi
+// Autentikasi & Admin
 import Register from "../pages/auth/Register"; 
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import ResetPassword from "../pages/auth/ResetPassword";
-
+import ProtectedAdminRoute from "../routes/ProtectedAdminRoute";
 
 const AppRoutes = () => {
   return (
@@ -34,10 +34,10 @@ const AppRoutes = () => {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* 2. Route Halaman Fullscreen 360° (Di luar MainLayout) */}
+      {/* Route Halaman Fullscreen 360° */}
       <Route path="lot/:lotNumber/360" element={<Lot360Viewer />} />
 
-      {/* 3. Route Autentikasi (Fullscreen murni tanpa Navbar/Footer) */}
+      {/* Route Autentikasi */}
       <Route path="register" element={<Register />} />
       <Route path="login" element={<Login />} />
       <Route path="forgot-password" element={<ForgotPassword />} />

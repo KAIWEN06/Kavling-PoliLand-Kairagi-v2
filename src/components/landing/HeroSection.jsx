@@ -1,8 +1,38 @@
-import React from 'react';
-import { MapPin, FileCheck, LayoutGrid, Tag, PhoneCall, CheckCircle2, Home as HomeIcon, Award, ShieldCheck, Navigation } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MapPin, FileCheck, LayoutGrid, Tag, PhoneCall, Home as HomeIcon, Award, ShieldCheck, Navigation, Loader2 } from 'lucide-react';
+import { useContact } from '../../hooks/useContact';
+import { lotService } from '../../services/lotService';
 import heroBg from '../../assets/images/hero4.jpg';
 
 export default function HeroSection() {
+  const { getContactValue, loading: contactLoading } = useContact();
+  
+  // State untuk statistik dinamis dari tabel lots
+  const [soldCount, setSoldCount] = useState(0);
+  const [totalLots, setTotalLots] = useState(0);
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        setStatsLoading(true);
+        const sold = await lotService.getSoldCount();
+        const total = await lotService.getTotalLotsCount();
+        setSoldCount(sold);
+        setTotalLots(total);
+      } catch (err) {
+        console.error('Error fetching lot stats:', err);
+      } finally {
+        setStatsLoading(false);
+      }
+    }
+
+    fetchStats();
+  }, []);
+
+  const whatsappNumber = getContactValue('whatsapp', '6284611651');
+  const cleanWhatsapp = whatsappNumber.replace(/\D/g, '');
+
   return (
     <section id="home" className="relative min-h-screen pt-28 pb-16 md:pt-36 md:pb-24 flex flex-col justify-between overflow-hidden">
       {/* Background Image & Overlay */}
@@ -39,14 +69,16 @@ export default function HeroSection() {
               >
                 Lihat Siteplan
               </a>
-              <a
-                href="https://wa.me/6281234567890"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-xs sm:text-sm transition-all duration-200"
-              >
-                Hubungi Kami
-              </a>
+              {!contactLoading && (
+                <a
+                  href={`https://wa.me/${cleanWhatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-xs sm:text-sm transition-all duration-200"
+                >
+                  Hubungi Kami
+                </a>
+              )}
             </div>
           </div>
 
@@ -80,7 +112,7 @@ export default function HeroSection() {
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-slate-900">Total Kavling</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">120 Unit Kavling</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{statsLoading ? '...' : `${totalLots || 97} Unit Kavling`}</p>
                 </div>
               </div>
 
@@ -94,15 +126,17 @@ export default function HeroSection() {
                 </div>
               </div>
 
-              <a
-                href="https://wa.me/6281234567890"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl text-xs transition-colors duration-200"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>WhatsApp Sekarang</span>
-              </a>
+              {!contactLoading && (
+                <a
+                  href={`https://wa.me/${cleanWhatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl text-xs transition-colors duration-200"
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  <span>WhatsApp Sekarang</span>
+                </a>
+              )}
 
             </div>
           </div>
@@ -118,17 +152,22 @@ export default function HeroSection() {
               <HomeIcon className="w-6 h-6" />
             </div>
             <div className="text-left">
-              <span className="block text-xl font-black text-slate-900">120+</span>
+              <span className="block text-xl font-black text-slate-900">
+                {statsLoading ? '...' : `${totalLots}+`}
+              </span>
               <span className="text-xs text-slate-500 font-medium">Total Kavling</span>
             </div>
           </div>
 
+          {/* Statistik Terjual Berdasarkan Status 'Sold' di Tabel Lots */}
           <div className="flex flex-col md:flex-row items-center justify-center gap-3 md:border-r border-slate-100 last:border-r-0">
             <div className="p-2 rounded-full bg-emerald-50 text-emerald-600">
               <Award className="w-6 h-6" />
             </div>
             <div className="text-left">
-              <span className="block text-xl font-black text-slate-900">80+</span>
+              <span className="block text-xl font-black text-slate-900">
+                {statsLoading ? '...' : `${soldCount}+`}
+              </span>
               <span className="text-xs text-slate-500 font-medium">Terjual</span>
             </div>
           </div>
