@@ -191,7 +191,7 @@ export default function ProgressSection() {
                 <button
                   onClick={() => handleOpenEditModal(item)}
                   className="p-1.5 bg-white/90 hover:bg-white text-amber-600 rounded-lg shadow-md transition"
-                  title="Edit"
+                  title="Ubah"
                 >
                   <Edit className="w-3.5 h-3.5" />
                 </button>
@@ -222,7 +222,7 @@ export default function ProgressSection() {
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
                 item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'
               }`}>
-                {item.status}
+                {item.status === 'completed' ? 'Selesai' : item.status === 'ongoing' ? 'Sedang Berjalan' : 'Direncanakan'}
               </span>
             </div>
 
@@ -244,13 +244,13 @@ export default function ProgressSection() {
         ))}
       </div>
 
-      {/* Modal Form Tambah/Edit Progress */}
+      {/* Modal Form Tambah/Ubah Progress */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b pb-4">
               <h2 className="text-sm font-bold text-slate-900">
-                {editingId ? 'Edit Progress Pembangunan' : 'Tambah Progress Baru'}
+                {editingId ? 'Ubah Progress Pembangunan' : 'Tambah Progress Baru'}
               </h2>
               <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
@@ -295,9 +295,9 @@ export default function ProgressSection() {
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                     className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
                   >
-                    <option value="planned">Planned</option>
-                    <option value="ongoing">Ongoing</option>
-                    <option value="completed">Completed</option>
+                    <option value="planned">Direncanakan</option>
+                    <option value="ongoing">Sedang Berjalan</option>
+                    <option value="completed">Selesai</option>
                   </select>
                 </div>
               </div>
@@ -314,7 +314,7 @@ export default function ProgressSection() {
                 />
               </div>
 
-              {/* Upload Foto dari Perangkat */}
+              {/* Unggah Foto dari Perangkat */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Foto Progress (Maks 5 MB)</label>
                 <div className="flex items-center gap-4">
@@ -326,7 +326,7 @@ export default function ProgressSection() {
                 </div>
                 {previewUrl && (
                   <div className="mt-2 relative w-32 h-20 rounded-lg overflow-hidden border bg-slate-100">
-                    <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={previewUrl} alt="Pratinjau" className="w-full h-full object-cover" />
                   </div>
                 )}
               </div>

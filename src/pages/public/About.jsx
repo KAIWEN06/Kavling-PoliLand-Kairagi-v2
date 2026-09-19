@@ -1,6 +1,6 @@
 import React from 'react';
 import Container from '../../components/ui/Container';
-import Button from '../../components/ui/Button';
+import { Button } from '../../components/ui/Button';
 import CTASection from '../../components/landing/CTASection';
 import FAQSection from '../../components/landing/FAQSection';
 import heroImg from '../../assets/images/hero5.jpg';

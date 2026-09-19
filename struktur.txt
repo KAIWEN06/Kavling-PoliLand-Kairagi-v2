@@ -1,0 +1,197 @@
+poliland-web/
+├─ dist/
+│  ├─ assets/
+│  │  ├─ hero-uWzP5N7y.jpg
+│  │  ├─ index-DkeqWgbr.js
+│  │  ├─ index-Dmf-M5xb.css
+│  │  └─ logo-CJjaGphe.png
+│  ├─ placeholder/
+│  │  ├─ avatar-placeholder.png
+│  │  ├─ image-placeholder.jpg
+│  │  └─ logo-placeholder.png
+│  ├─ favicon.ico
+│  ├─ index.html
+│  ├─ manifest.json
+│  ├─ robots.txt
+│  └─ sitemap.xml
+├─ public/
+│  ├─ placeholder/
+│  │  ├─ avatar-placeholder.png
+│  │  ├─ image-placeholder.jpg
+│  │  └─ logo-placeholder.png
+│  ├─ favicon.ico
+│  ├─ manifest.json
+│  ├─ robots.txt
+│  └─ sitemap.xml
+├─ src/
+│  ├─ assets/
+│  │  ├─ animations/
+│  │  ├─ icons/
+│  │  │  └─ icons.png
+│  │  ├─ illustrations/
+│  │  │  ├─ NotFound.webp
+│  │  │  ├─ perbaikan.png
+│  │  │  └─ perbaikan.webp
+│  │  ├─ images/
+│  │  │  ├─ hero.jpg
+│  │  │  ├─ hero2.jpg
+│  │  │  ├─ hero3.jpg
+│  │  │  ├─ hero4.jpg
+│  │  │  └─ hero5.jpg
+│  │  ├─ logos/
+│  │  │  └─ logo.png
+│  │  └─ siteplan/
+│  │     ├─ background.webp
+│  │     ├─ BG.svg
+│  │     ├─ LOTS_WITH_ID.svg
+│  │     └─ Siteplan.svg
+│  ├─ components/
+│  │  ├─ dashboard/
+│  │  │  ├─ DashboardCard.jsx
+│  │  │  ├─ DashboardStats.jsx
+│  │  │  ├─ DataTable.jsx
+│  │  │  ├─ ImagePreview.jsx
+│  │  │  ├─ Pagination.jsx
+│  │  │  ├─ SearchBar.jsx
+│  │  │  └─ UploadImage.jsx
+│  │  ├─ forms/
+│  │  │  ├─ FAQForm.jsx
+│  │  │  ├─ FeatureForm.jsx
+│  │  │  ├─ GalleryForm.jsx
+│  │  │  ├─ HeroForm.jsx
+│  │  │  ├─ ProgressForm.jsx
+│  │  │  ├─ SettingForm.jsx
+│  │  │  └─ SiteplanForm.jsx
+│  │  ├─ gallery/
+│  │  │  ├─ GalleryFilter.jsx
+│  │  │  ├─ GalleryGrid.jsx
+│  │  │  └─ VideoCard.jsx
+│  │  ├─ landing/
+│  │  │  ├─ ContactSection.jsx
+│  │  │  ├─ CTASection.jsx
+│  │  │  ├─ FAQSection.jsx
+│  │  │  ├─ FeatureSection.jsx
+│  │  │  ├─ FloatingWhatsapp.jsx
+│  │  │  ├─ GallerySection.jsx
+│  │  │  ├─ HeroSection.jsx
+│  │  │  ├─ ProgressSection.jsx
+│  │  │  └─ SiteplanSection.jsx
+│  │  ├─ layout/
+│  │  │  ├─ DashboardHeader.jsx
+│  │  │  ├─ Footer.jsx
+│  │  │  ├─ Navbar.jsx
+│  │  │  └─ Sidebar.jsx
+│  │  ├─ Siteplan/
+│  │  │  ├─ DetailPanel.jsx
+│  │  │  ├─ MiniMap.jsx
+│  │  │  ├─ PanoramaPreview.jsx
+│  │  │  ├─ PolygonLayer.jsx
+│  │  │  ├─ SearchBox.jsx
+│  │  │  ├─ SiteplanKomponen.jsx
+│  │  │  ├─ Tooltip.jsx
+│  │  │  └─ ZoomControl.jsx
+│  │  ├─ ui/
+│  │  │  ├─ Badge.jsx
+│  │  │  ├─ Button.jsx
+│  │  │  ├─ Card.jsx
+│  │  │  ├─ ConfirmDialog.jsx
+│  │  │  ├─ Container.jsx
+│  │  │  ├─ EmptyState.jsx
+│  │  │  ├─ index.js
+│  │  │  ├─ Input.jsx
+│  │  │  ├─ Loader.jsx
+│  │  │  ├─ Modal.jsx
+│  │  │  ├─ SectionTitle.jsx
+│  │  │  └─ Spinner.jsx
+│  │  └─ utils/
+│  │     └─ ScrollToTop.jsx
+│  ├─ config/
+│  │  ├─ constants.js
+│  │  ├─ designSystem.js
+│  │  └─ supabase.js
+│  ├─ context/
+│  │  ├─ AuthContext.jsx
+│  │  └─ ThemeContext.jsx
+│  ├─ data/
+│  │  └─ lots.js
+│  ├─ hooks/
+│  │  ├─ useAuth.js
+│  │  ├─ useContact.js
+│  │  ├─ useGallery.js
+│  │  ├─ useHero.js
+│  │  ├─ useProgress.js
+│  │  ├─ useSettings.js
+│  │  └─ useSiteplan.js
+│  ├─ layouts/
+│  │  ├─ AuthLayout.jsx
+│  │  ├─ DashboardLayout.jsx
+│  │  └─ MainLayout.jsx
+│  ├─ pages/
+│  │  ├─ auth/
+│  │  │  ├─ ForgotPassword.jsx
+│  │  │  ├─ Login.jsx
+│  │  │  ├─ Register.jsx
+│  │  │  └─ ResetPassword.jsx
+│  │  ├─ dashboard/
+│  │  │  ├─ ContactAdmin.jsx
+│  │  │  ├─ GalleryAdmin.jsx
+│  │  │  └─ ProgressAdmin.jsx
+│  │  └─ public/
+│  │     ├─ About.jsx
+│  │     ├─ ContactSection.jsx
+│  │     ├─ Gallery.jsx
+│  │     ├─ Home.jsx
+│  │     ├─ Lot360Viewer.jsx
+│  │     ├─ Maintenance.jsx
+│  │     ├─ NotFound.jsx
+│  │     ├─ Progress.jsx
+│  │     └─ Siteplan.jsx
+│  ├─ routes/
+│  │  ├─ AppRoutes.jsx
+│  │  ├─ ProtectedAdminRoute.jsx
+│  │  ├─ ProtectedRoute.jsx
+│  │  └─ PublicRoute.jsx
+│  ├─ scripts/
+│  │  └─ add-svg-ids.js
+│  ├─ services/
+│  │  ├─ authService.js
+│  │  ├─ contactService.js
+│  │  ├─ faqService.js
+│  │  ├─ featureService.js
+│  │  ├─ galleryService.js
+│  │  ├─ heroService.js
+│  │  ├─ homeService.js
+│  │  ├─ lotService.js
+│  │  ├─ progressService.js
+│  │  ├─ settingService.js
+│  │  ├─ siteplanService.js
+│  │  └─ uploadService.js
+│  ├─ styles/
+│  │  ├─ globals.css
+│  │  ├─ scrollbar.css
+│  │  ├─ theme.css
+│  │  └─ utilities.css
+│  ├─ utils/
+│  │  ├─ compressImage.js
+│  │  ├─ formatCurrency.js
+│  │  ├─ formatDate.js
+│  │  ├─ generateSlug.js
+│  │  ├─ priceHelpers.js
+│  │  ├─ svgHelpers.js
+│  │  └─ validation.js
+│  ├─ App.jsx
+│  ├─ index.css
+│  └─ main.jsx
+├─ .env
+├─ .gitignore
+├─ .oxlintrc.json
+├─ index.html
+├─ package-lock.json
+├─ package.json
+├─ postcss.config.js
+├─ README.md
+├─ SNVD.txt
+├─ tailwind.config.js
+├─ vercel.json
+├─ vite.config.js
+└─ web.zip
