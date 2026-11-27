@@ -6,8 +6,10 @@ import PillNav from './PillNav';
 import Container from '../ui/Container';
 import logoImg from '../../assets/logos/logo.png';
 import { supabase } from '../../config/supabase';
+import { useWhatsappLink } from "../../hooks/useWhatsapp";
 
 const Navbar = () => {
+  const whatsappLink = useWhatsappLink();
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -283,34 +285,34 @@ const Navbar = () => {
           >
 
             {/* WhatsApp */}
-            {!isAdmin && (
-              <a
-                href="https://wa.me/6281234567890"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  inline-flex
-                  items-center
-                  gap-2
-                  bg-emerald-600
-                  hover:bg-emerald-500
-                  text-white
-                  text-xs
-                  font-semibold
-                  px-4
-                  py-2.5
-                  rounded-full
-                  transition-all
-                  duration-300
-                  shadow-md
-                  shadow-emerald-950/20
-                  active:scale-95
-                "
-              >
-                <Phone className="w-3.5 h-3.5 fill-current" />
+            {!isAdmin && whatsappLink && (
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="
+                    inline-flex
+                    items-center
+                    gap-2
+                    bg-emerald-600
+                    hover:bg-emerald-500
+                    text-white
+                    text-xs
+                    font-semibold
+                    px-4
+                    py-2.5
+                    rounded-full
+                    transition-all
+                    duration-300
+                    shadow-md
+                    shadow-emerald-950/20
+                    active:scale-95
+                  "
+                >
+                  <Phone className="w-3.5 h-3.5 fill-current" />
 
-                <span>WhatsApp</span>
-              </a>
+                  <span>WhatsApp</span>
+                </a>
             )}
 
             {/* User / Admin */}

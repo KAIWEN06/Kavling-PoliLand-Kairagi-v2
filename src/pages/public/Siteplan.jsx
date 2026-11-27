@@ -1,4 +1,5 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Info } from "lucide-react";
 import {
   TransformWrapper,
@@ -36,6 +37,19 @@ export default function Siteplan() {
     hoverLot,
     clearHover,
   } = useSiteplan();
+
+  // Link yang dibagikan (?kavling=<id>) langsung membuka kavlingnya, sekali per link.
+  const [searchParams] = useSearchParams();
+  const sharedLotId = searchParams.get("kavling");
+  const openedSharedLot = useRef(null);
+
+  useEffect(() => {
+    if (loading || !sharedLotId || openedSharedLot.current === sharedLotId) return;
+    const lot = lots.find((item) => String(item.id) === sharedLotId);
+    if (!lot) return;
+    openedSharedLot.current = sharedLotId;
+    selectLot(lot);
+  }, [loading, lots, sharedLotId, selectLot]);
 
   const handleMouseMove = useCallback((e) => {
     setMousePosition({ x: e.clientX, y: e.clientY });

@@ -3,6 +3,7 @@ import { useContact } from '../../hooks/useContact';
 import { MapPin, Phone, Mail, Clock, MessageCircle, Settings, X, Save, Loader2 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import { contactService } from '../../services/contactService';
+import { waLink } from '../../hooks/useWhatsapp';
 
 export default function ContactSection() {
   const { getContactValue, loading, refetch } = useContact();
@@ -153,7 +154,7 @@ export default function ContactSection() {
           <p className="text-slate-500 text-xs">{phone}</p>
           {whatsapp && (
             <a 
-              href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} 
+              href={waLink(whatsapp)} 
               target="_blank" 
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:underline"

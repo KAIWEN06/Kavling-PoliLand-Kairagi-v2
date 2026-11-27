@@ -3,6 +3,7 @@ import { MapPin, FileCheck, LayoutGrid, Tag, PhoneCall, Home as HomeIcon, Award,
 import { useContact } from '../../hooks/useContact';
 import { lotService } from '../../services/lotService';
 import heroBg from '../../assets/images/hero4.jpg';
+import { waLink } from '../../hooks/useWhatsapp';
 
 export default function HeroSection() {
   const { getContactValue, loading: contactLoading } = useContact();
@@ -16,8 +17,7 @@ export default function HeroSection() {
     async function fetchStats() {
       try {
         setStatsLoading(true);
-        const sold = await lotService.getSoldCount();
-        const total = await lotService.getTotalLotsCount();
+        const { sold, total } = await lotService.getLotStats();
         setSoldCount(sold);
         setTotalLots(total);
       } catch (err) {
@@ -30,8 +30,7 @@ export default function HeroSection() {
     fetchStats();
   }, []);
 
-  const whatsappNumber = getContactValue('whatsapp', '6284611651');
-  const cleanWhatsapp = whatsappNumber.replace(/\D/g, '');
+  const whatsappLink = waLink(getContactValue('whatsapp'));
 
   return (
     <section id="home" className="relative min-h-screen pt-28 pb-16 md:pt-36 md:pb-24 flex flex-col justify-between overflow-hidden">
@@ -69,9 +68,9 @@ export default function HeroSection() {
               >
                 Lihat Siteplan
               </a>
-              {!contactLoading && (
+              {!contactLoading && whatsappLink && (
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}`}
+                  href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-xs sm:text-sm transition-all duration-200"
@@ -126,9 +125,9 @@ export default function HeroSection() {
                 </div>
               </div>
 
-              {!contactLoading && (
+              {!contactLoading && whatsappLink && (
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}`}
+                  href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl text-xs transition-colors duration-200"

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
+import { getLots } from '../../services/siteplanService';
 import PanoramaPreview from '../../components/Siteplan/PanoramaPreview';
 
 export default function Lot360Viewer() {
@@ -18,13 +19,12 @@ export default function Lot360Viewer() {
   const fetchLotAndPermissions = async () => {
     setLoading(true);
     try {
-      const { data: lot, error: lotError } = await supabase
-        .from('lots')
-        .select('*')
-        .or(`lot_number.eq.${lotNumber},polygon_id.eq.${lotNumber}`)
-        .single();
+      const lots = await getLots();
+      const lot = lots.find(
+        (item) => item.lot_number === lotNumber || item.polygon_id === lotNumber
+      );
 
-      if (lotError) throw lotError;
+      if (!lot) throw new Error(`Kavling ${lotNumber} tidak ditemukan`);
       setLotData(lot);
 
       const { data: { session } } = await supabase.auth.getSession();

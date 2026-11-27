@@ -28,8 +28,10 @@ import {
   Home,
   CheckCircle
 } from 'lucide-react';
+import { useWhatsappLink } from "../../hooks/useWhatsapp";
 
 const About = () => {
+  const whatsappLink = useWhatsappLink();
   const stats = [
     { icon: Home, count: "120+", label: "Total Kavling" },
     { icon: Users, count: "80+", label: "Kavling Terjual" },
@@ -114,15 +116,17 @@ const About = () => {
                 PoliLand Kairagi hadir untuk memberikan solusi investasi tanah yang aman, nyaman, dan menguntungkan di Manado.
               </p>
               <div className="pt-2">
-                <a 
-                  href="https://wa.me/6281234567890" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 shadow-lg shadow-blue-600/30 hover:scale-105 active:scale-95 cursor-pointer"
-                >
-                  <Phone className="w-4 h-4" />
-                  Hubungi Kami via WhatsApp
-                </a>
+                {whatsappLink && (
+                  <a 
+                    href={whatsappLink} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 shadow-lg shadow-blue-600/30 hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <Phone className="w-4 h-4" />
+                    Hubungi Kami via WhatsApp
+                  </a>
+                )}
               </div>
             </div>
 

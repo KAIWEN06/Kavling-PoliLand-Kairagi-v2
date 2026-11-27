@@ -5,6 +5,7 @@ import GalleryFilter from '../../components/gallery/GalleryFilter';
 import GalleryGrid from '../../components/gallery/GalleryGrid';
 import VideoCard from '../../components/gallery/VideoCard';
 import SectionTitle from '../../components/ui/SectionTitle';
+import { useWhatsappLink } from "../../hooks/useWhatsapp";
 
 const dummyPhotos = [
   { id: 1, title: 'Gerbang Utama & Akses Jalan', category: 'Akses Jalan', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80' },
@@ -45,6 +46,7 @@ const dummyVideos = [
 ];
 
 export default function Gallery() {
+  const whatsappLink = useWhatsappLink("Halo PoliLand Kairagi, saya ingin jadwal survey lokasi");
   const [activeCategory, setActiveCategory] = useState('Semua');
 
   const filteredPhotos = activeCategory === 'Semua'
@@ -130,14 +132,16 @@ export default function Gallery() {
               Jadwalkan kunjungan survey lokasi gratis bersama tim konsultansi profesional kami.
             </p>
           </div>
-          <a
-            href="https://wa.me/6281234567890?text=Halo%20PoliLand%20Kairagi,%20saya%20ingin%20jadwal%20survey%20lokasi"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-8 py-4 bg-white text-emerald-700 hover:bg-emerald-50 font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
-          >
-            Jadwalkan Survey WA
-          </a>
+          {whatsappLink && (
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-8 py-4 bg-white text-emerald-700 hover:bg-emerald-50 font-bold rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              Jadwalkan Survey WA
+            </a>
+          )}
         </div>
       </section>
     </div>

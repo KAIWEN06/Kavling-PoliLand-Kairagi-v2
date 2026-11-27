@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.poliland.kairagi",
+      "sha256_cert_fingerprints": [
+        "F5:CD:CD:51:9A:DF:72:1C:D1:6F:2D:52:BE:95:18:89:50:58:BC:7E:C4:DE:69:46:27:E6:BF:08:3D:DF:C1:A3"
+      ]
+    }
+  }
+]

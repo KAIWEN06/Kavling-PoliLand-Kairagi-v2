@@ -1,30 +1,12 @@
-import { supabase } from "../config/supabase";
+import { getLots } from "./siteplanService";
 
 export const lotService = {
-  // Fungsi untuk mengambil jumlah kavling yang statusnya 'Sold'
-  async getSoldCount() {
-    const { count, error } = await supabase
-      .from("lots")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "Sold");
-
-    if (error) {
-      console.error("Gagal mengambil jumlah kavling terjual:", error);
-      return 0;
-    }
-    return count || 0;
+  // Tabel lots tidak bisa dibaca tanpa login, jadi dihitung dari data denah publik.
+  async getLotStats() {
+    const lots = await getLots();
+    return {
+      total: lots.length,
+      sold: lots.filter((lot) => lot.status === "Sold").length,
+    };
   },
-
-  // Fungsi opsional jika ingin mengambil total keseluruhan kavling juga
-  async getTotalLotsCount() {
-    const { count, error } = await supabase
-      .from("lots")
-      .select("*", { count: "exact", head: true });
-
-    if (error) {
-      console.error("Gagal mengambil total kavling:", error);
-      return 0;
-    }
-    return count || 0;
-  }
 };

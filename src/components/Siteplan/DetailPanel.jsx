@@ -17,7 +17,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
       requestAnimationFrame(() => {
         setIsVisible(true);
       });
-      fetchInstallments(selectedLot.id);
+      fetchInstallments();
     } else {
       setIsVisible(false);
       const timer = setTimeout(() => {
@@ -29,30 +29,18 @@ export default function DetailPanel({ selectedLot, onClose }) {
     }
   }, [selectedLot]);
 
-  const fetchInstallments = async (lotId) => {
-    if (!lotId) return;
+  const fetchInstallments = async () => {
     setLoadingInstallments(true);
     try {
       const { data, error } = await supabase
-        .from("lot_installments")
-        .select(`
-          id,
-          monthly_payment,
-          payment_plans (
-            id,
-            plan_name,
-            months
-          )
-        `)
-        .eq("lot_id", lotId);
+        .from("payment_plans")
+        .select("id, plan_name, months, margin_percent")
+        .order("months", { ascending: true });
 
       if (error) {
-        console.error("Gagal mengambil data cicilan:", error);
-      } else if (data) {
-        const sortedData = data.sort(
-          (a, b) => (a.payment_plans?.months || 0) - (b.payment_plans?.months || 0)
-        );
-        setInstallments(sortedData);
+        console.error("Gagal mengambil skema cicilan:", error);
+      } else {
+        setInstallments((data || []).filter((plan) => plan.months > 0));
       }
     } catch (err) {
       console.error("Error fetching installments:", err);
@@ -62,6 +50,20 @@ export default function DetailPanel({ selectedLot, onClose }) {
   };
 
   if (!displayLot) return null;
+
+  // Harga yang berlaku: promo bila ada dan lebih murah, selain itu harga tunai.
+  const promoPrice = Number(displayLot.promo_price || 0);
+  const cashPrice = Number(displayLot.cash_price || 0);
+  const effectivePrice =
+    promoPrice > 0 && (!cashPrice || promoPrice < cashPrice) ? promoPrice : cashPrice;
+
+  // Rumus harus sama dengan aplikasi mobile (estimateInstallment), tanpa uang muka.
+  const monthlyEstimate = ({ months, margin_percent }) => {
+    const margin = Math.round(
+      (effectivePrice * Math.max(0, Number(margin_percent) || 0)) / 100
+    );
+    return Math.floor((effectivePrice + margin) / months);
+  };
 
   // Pastikan identifier konsisten mengambil lot_number atau polygon_id
   const lotIdentifier = displayLot.lot_number || displayLot.polygon_id;
@@ -122,7 +124,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
   return (
     <div 
       onClick={onClose}
-      className={`fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[1100] overflow-hidden bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
         isVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
@@ -145,7 +147,8 @@ export default function DetailPanel({ selectedLot, onClose }) {
             </div>
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
+              aria-label="Tutup panel"
+              className="w-11 h-11 shrink-0 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
             >
               ✕
             </button>
@@ -199,7 +202,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
               <div>
                 <span className="text-xs text-gray-500 block mb-1">Blok / Area</span>
                 <span className="font-bold text-gray-800 text-base">
-                  Blok {displayLot.block_id || "-"}
+                  {displayLot.blocks?.name || "-"}
                 </span>
               </div>
               <div>
@@ -293,7 +296,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
                     <div className="p-4 text-center text-xs text-gray-500 bg-gray-50 rounded-xl border border-gray-100">
                       Memuat skema cicilan...
                     </div>
-                  ) : installments.length > 0 ? (
+                  ) : installments.length > 0 && effectivePrice > 0 ? (
                     <div className="overflow-hidden border border-gray-200 rounded-xl shadow-sm">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
@@ -305,34 +308,30 @@ export default function DetailPanel({ selectedLot, onClose }) {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 text-gray-700">
-                          {installments.map((item) => {
-                            const planName =
-                              item.payment_plans?.plan_name ||
-                              `${item.payment_plans?.months} Bulan`;
-                            const months = item.payment_plans?.months;
-
-                            return (
-                              <tr key={item.id} className="hover:bg-gray-50/80">
-                                <td className="p-3">
-                                  <div className="font-bold text-gray-800">
-                                    {planName}
-                                  </div>
-                                  <div className="text-[10px] text-gray-400">
-                                    Durasi {months} Bulan
-                                  </div>
-                                </td>
-                                <td className="p-3 text-right font-bold text-blue-600 text-sm">
-                                  {formatPrice(item.monthly_payment)}
-                                </td>
-                              </tr>
-                            );
-                          })}
+                          {installments.map((plan) => (
+                            <tr key={plan.id} className="hover:bg-gray-50/80">
+                              <td className="p-3">
+                                <div className="font-bold text-gray-800">
+                                  {plan.plan_name || `${plan.months} Bulan`}
+                                </div>
+                                <div className="text-[10px] text-gray-500">
+                                  Durasi {plan.months} Bulan
+                                </div>
+                              </td>
+                              <td className="p-3 text-right font-bold text-blue-600 text-sm">
+                                {formatPrice(monthlyEstimate(plan))}
+                              </td>
+                            </tr>
+                          ))}
                         </tbody>
                       </table>
+                      <p className="px-3 py-2 text-[11px] text-gray-500 border-t border-gray-100">
+                        Perkiraan tanpa uang muka. Nilai akhir mengikuti SPK.
+                      </p>
                     </div>
                   ) : (
                     <div className="p-4 text-center text-xs text-gray-500 bg-gray-50 rounded-xl border border-gray-100">
-                      Belum ada skema cicilan khusus yang diset untuk kavling ini.
+                      Belum ada skema cicilan.
                     </div>
                   )}
                 </div>
