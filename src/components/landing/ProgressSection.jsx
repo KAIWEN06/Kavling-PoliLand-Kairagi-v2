@@ -3,9 +3,19 @@ import { useProgress } from '../../hooks/useProgress';
 import { Loader2, Calendar, Plus, Edit, Trash2, X, Save, Upload, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import { progressService } from '../../services/progressService';
+import { ScrollReveal, SectionHeader } from '../poliland';
+
+const STATUS_LABEL = { completed: 'Selesai', ongoing: 'Sedang berjalan', planned: 'Direncanakan' };
+
+function formatDate(value) {
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 export default function ProgressSection() {
-  const { progressItems, loading, error, refetch } = useProgress(false);
+  const { progressItems, loading, error, refreshProgress: refetch } = useProgress(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   // State Modal Admin
@@ -149,100 +159,79 @@ export default function ProgressSection() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="py-20 flex justify-center items-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
-
-  if ((error || progressItems.length === 0) && !isAdmin) {
-    return null; 
-  }
+  const newestFirst = [...(progressItems || [])].sort((a, b) =>
+    String(b.progress_date ?? '').localeCompare(String(a.progress_date ?? ''))
+  );
 
   return (
-    <section className="py-16 px-6 max-w-7xl mx-auto space-y-10 relative">
-      
-      {isAdmin && (
-        <div className="flex justify-end">
-          <button
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg text-xs font-semibold transition"
-          >
-            <Plus className="w-4 h-4" /> Tambah Progress
+    // id ini tujuan tab "Progres", jadi bagiannya selalu ada.
+    <section id="progress" className="pl-wrap pl-section">
+      <SectionHeader title="Kemajuan pembangunan">
+        {isAdmin && (
+          <button type="button" onClick={handleOpenAddModal} className="pl-btn pl-btn--outline pl-btn--sm">
+            <Plus size={16} aria-hidden="true" /> Tambah kabar
           </button>
-        </div>
-      )}
+        )}
+      </SectionHeader>
 
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Progress Pembangunan</h2>
-        <p className="text-slate-500 text-xs md:text-sm max-w-lg mx-auto">
-          Laporan transparan perkembangan pembangunan perumahan kami secara berkala.
+      {loading ? (
+        <p className="pl-loading" role="status">
+          <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+          Memuat kabar…
         </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {progressItems.map((item) => (
-          <div key={item.id} className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition p-5 space-y-4 relative">
-            
-            {isAdmin && (
-              <div className="absolute top-4 right-4 z-10 flex gap-1.5">
-                <button
-                  onClick={() => handleOpenEditModal(item)}
-                  className="p-1.5 bg-white/90 hover:bg-white text-amber-600 rounded-lg shadow-md transition"
-                  title="Ubah"
-                >
-                  <Edit className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => handleDelete(item)}
-                  className="p-1.5 bg-white/90 hover:bg-white text-red-600 rounded-lg shadow-md transition"
-                  title="Hapus"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-
-            {item.image_url ? (
-              <div className="h-48 overflow-hidden rounded-xl border bg-slate-100">
-                <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
-              </div>
-            ) : (
-              <div className="h-48 overflow-hidden rounded-xl border bg-slate-100 flex items-center justify-center text-slate-400">
-                <ImageIcon className="w-8 h-8" />
-              </div>
-            )}
-
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="flex items-center gap-1 font-medium text-slate-600">
-                <Calendar className="w-3.5 h-3.5" /> {item.progress_date}
-              </span>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'
-              }`}>
-                {item.status === 'completed' ? 'Selesai' : item.status === 'ongoing' ? 'Sedang Berjalan' : 'Direncanakan'}
-              </span>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-slate-900 text-base">{item.title}</h3>
-              <p className="text-slate-500 text-xs mt-1 leading-relaxed">{item.description}</p>
-            </div>
-
-            <div className="space-y-1.5 pt-2 border-t border-slate-100">
-              <div className="flex justify-between text-xs font-semibold text-slate-700">
-                <span>Pencapaian</span>
-                <span>{item.percentage}%</span>
-              </div>
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-blue-600 h-full rounded-full transition-all duration-500" style={{ width: `${item.percentage}%` }}></div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      ) : error ? (
+        <p className="pl-empty" role="alert">Kabar pembangunan belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>
+      ) : newestFirst.length === 0 ? (
+        <p className="pl-empty">Belum ada kabar pembangunan.</p>
+      ) : (
+        <ScrollReveal>
+          <ul className="pl-progress">
+            {newestFirst.map((item) => {
+              const percent = Math.min(100, Math.max(0, Math.round(Number(item.percentage) || 0)));
+              const status = STATUS_LABEL[item.status] ? item.status : 'ongoing';
+              return (
+                <li key={item.id} className="pl-card pl-progress__item">
+                  <div className="pl-progress__thumb">
+                    {item.image_url ? (
+                      <img src={item.image_url} alt="" loading="lazy" decoding="async" />
+                    ) : (
+                      <ImageIcon size={30} aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="pl-progress__body">
+                    <div className="pl-progress__meta">
+                      <span className={`pl-badge pl-badge--${status}`}>{STATUS_LABEL[status]}</span>
+                      {item.progress_date && (
+                        <span className="pl-progress__date">
+                          <Calendar size={13} aria-hidden="true" /> {formatDate(item.progress_date)}
+                        </span>
+                      )}
+                    </div>
+                    <h3>{item.title}</h3>
+                    {item.description && <p>{item.description}</p>}
+                    <div className="pl-bar">
+                      <span className="pl-bar__track">
+                        <span className="pl-bar__fill" style={{ width: '100%', transform: `scaleX(${percent / 100})` }} />
+                      </span>
+                      <span>{percent}%</span>
+                    </div>
+                    {isAdmin && (
+                      <div className="pl-progress__admin">
+                        <button type="button" className="pl-mini" aria-label={`Ubah ${item.title}`} onClick={() => handleOpenEditModal(item)}>
+                          <Edit size={18} aria-hidden="true" />
+                        </button>
+                        <button type="button" className="pl-mini pl-mini--danger" aria-label={`Hapus ${item.title}`} onClick={() => handleDelete(item)}>
+                          <Trash2 size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </ScrollReveal>
+      )}
 
       {/* Modal Form Tambah/Ubah Progress */}
       {isModalOpen && (
@@ -273,7 +262,7 @@ export default function ProgressSection() {
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -285,7 +274,7 @@ export default function ProgressSection() {
                     required
                     value={formData.progress_date}
                     onChange={(e) => setFormData({ ...formData, progress_date: e.target.value })}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] bg-white"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -293,7 +282,7 @@ export default function ProgressSection() {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] bg-white"
                   >
                     <option value="planned">Direncanakan</option>
                     <option value="ongoing">Sedang Berjalan</option>
@@ -310,7 +299,7 @@ export default function ProgressSection() {
                   max="100"
                   value={formData.percentage}
                   onChange={(e) => setFormData({ ...formData, percentage: parseInt(e.target.value) || 0 })}
-                  className="w-full accent-blue-600"
+                  className="w-full accent-[#355a2c]"
                 />
               </div>
 
@@ -318,7 +307,7 @@ export default function ProgressSection() {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Foto Progress (Maks 5 MB)</label>
                 <div className="flex items-center gap-4">
-                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl text-slate-600 text-xs font-medium bg-slate-50 transition">
+                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-slate-300 hover:border-[#355a2c] rounded-xl text-slate-600 text-xs font-medium bg-slate-50 transition">
                     <Upload className="w-4 h-4 text-slate-400" />
                     <span>{selectedFile ? selectedFile.name : 'Pilih Foto dari Perangkat'}</span>
                     <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -337,7 +326,7 @@ export default function ProgressSection() {
                   rows="3"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -352,7 +341,7 @@ export default function ProgressSection() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   Simpan

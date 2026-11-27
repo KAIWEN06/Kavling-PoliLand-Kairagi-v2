@@ -4,13 +4,7 @@ import React, {
 } from 'react';
 
 import {
-  MapPin,
-  ShieldCheck,
-  Navigation,
-  TrendingUp,
-  CheckCircle2,
   Play,
-  VideoOff,
   Settings,
   X,
   Save,
@@ -19,6 +13,10 @@ import {
   Video,
   Image as ImageIcon,
 } from 'lucide-react';
+
+import { useHomeContent } from '../../hooks/useHomeContent';
+import { ScrollReveal, SectionHeader } from '../poliland';
+import { CmsIcon } from '../poliland/CmsIcon';
 
 import { supabase } from '../../config/supabase';
 
@@ -31,6 +29,8 @@ import {
 } from '../../services/featureService';
 
 export default function FeatureSection() {
+  const { features } = useHomeContent();
+
   // =====================================================
   // DATA
   // =====================================================
@@ -716,222 +716,95 @@ export default function FeatureSection() {
   };
 
   // =====================================================
-  // FEATURES
-  // =====================================================
-
-  const features = [
-    {
-      icon: (
-        <MapPin className="w-5 h-5 text-emerald-600" />
-      ),
-      title: 'Lokasi Strategis',
-      desc: 'Berlokasi di kawasan berkembang dengan akses mudah ke pusat kota dan fasilitas umum.',
-      bgColor: 'bg-emerald-50',
-    },
-
-    {
-      icon: (
-        <ShieldCheck className="w-5 h-5 text-blue-600" />
-      ),
-      title: 'Legalitas SHM',
-      desc: 'Setiap kavling memiliki sertifikat Hak Milik (SHM) yang aman dan terpercaya.',
-      bgColor: 'bg-blue-50',
-    },
-
-    {
-      icon: (
-        <Navigation className="w-5 h-5 text-amber-600" />
-      ),
-      title: 'Akses Mudah',
-      desc: 'Jalan lebar, lingkungan nyaman, dan infrastruktur yang terus berkembang.',
-      bgColor: 'bg-amber-50',
-    },
-
-    {
-      icon: (
-        <TrendingUp className="w-5 h-5 text-emerald-600" />
-      ),
-      title: 'Investasi Menguntungkan',
-      desc: 'Nilai tanah terus meningkat seiring perkembangan kawasan dan permintaan yang tinggi.',
-      bgColor: 'bg-emerald-50',
-    },
-  ];
-
-  // =====================================================
   // THUMBNAIL
   // =====================================================
 
   const thumbnail =
     videoData?.thumbnail_url ||
-    (isYouTubeUrl(
-      videoData?.video_url
-    )
-      ? getYouTubeThumbnail(
-          videoData.video_url
-        )
+    (isYouTubeUrl(videoData?.video_url)
+      ? getYouTubeThumbnail(videoData.video_url)
       : null);
 
-  // =====================================================
-  // LOADING
-  // =====================================================
-
-  if (loading) {
-    return (
-      <div className="py-20 flex justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  const hasVideo = Boolean(videoData?.video_url);
 
   // =====================================================
   // RENDER
   // =====================================================
 
   return (
-    <section
-      id="tentang"
-      className="py-16 md:py-24 bg-slate-50 relative"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* ==========================================
-            4 FEATURES
-        ========================================== */}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-          {features.map(
-            (item, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 flex flex-col items-start"
-              >
-                <div
-                  className={`p-3 rounded-xl ${item.bgColor} mb-4`}
-                >
-                  {item.icon}
-                </div>
-
-                <h3 className="text-base font-bold text-slate-900 mb-2">
-                  {item.title}
-                </h3>
-
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            )
-          )}
-        </div>
-
-        {/* ==========================================
-            TENTANG + VIDEO
-        ========================================== */}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-
-          {/* TEXT */}
-
-          <div className="lg:col-span-6 space-y-4">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-              TENTANG POLILAND
-            </span>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Tentang Kami
-            </h2>
-
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              PoliLand Kairagi hadir untuk memberikan solusi investasi tanah yang aman, nyaman, dan menguntungkan. Kami berkomitmen untuk menghadirkan kawasan hunian dan investasi terbaik di Manado.
+    <>
+      {(loading || hasVideo || isAdmin) && (
+        <section className="pl-wrap pl-narrow pl-section" aria-label="Video profil">
+          {loading ? (
+            <p className="pl-loading" role="status">
+              <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+              Memuat video…
             </p>
-
-            <div className="space-y-2.5 pt-2">
-
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-
-                <span className="text-xs sm:text-sm text-slate-700 font-medium">
-                  Kawasan berkembang dan potensial
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-
-                <span className="text-xs sm:text-sm text-slate-700 font-medium">
-                  Infrastruktur lengkap dan akses mudah
-                </span>
-              </div>
-
-            </div>
-          </div>
-
-          {/* VIDEO */}
-
-          <div className="lg:col-span-6 relative">
-
-            {/* ADMIN BUTTON */}
-
-            {isAdmin && (
-              <div className="absolute -top-3 -right-3 z-20">
-                <button
-                  onClick={
-                    handleOpenModal
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg text-xs font-semibold transition transform hover:scale-105"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-
-                  {videoData
-                    ? 'Ubah Video'
-                    : 'Tambah Video'}
-                </button>
-              </div>
-            )}
-
-            {/* VIDEO CARD */}
-
-            <div className="relative rounded-2xl overflow-hidden shadow-xl aspect-video bg-slate-100 border border-slate-200 flex items-center justify-center group">
-
-              {thumbnail ? (
-                <>
+          ) : (
+            <ScrollReveal variant="scale">
+              <div className="pl-video">
+                {thumbnail && (
                   <img
                     src={thumbnail}
-                    alt="Thumbnail Video"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    alt=""
+                    loading="lazy"
+                    // YouTube tidak selalu punya ukuran maxres.
+                    onLoad={(event) => {
+                      const img = event.currentTarget;
+                      if (img.naturalWidth <= 120) img.src = img.src.replace('maxresdefault', 'hqdefault');
+                    }}
+                    onError={(event) => {
+                      const img = event.currentTarget;
+                      if (img.src.includes('maxresdefault')) img.src = img.src.replace('maxresdefault', 'hqdefault');
+                    }}
                   />
-
-                  <div className="absolute inset-0 bg-slate-900/30 flex items-center justify-center">
-
-                    <button
-                      onClick={
-                        handlePlayVideo
-                      }
-                      className="w-14 h-14 bg-white/90 hover:bg-white text-slate-900 rounded-full flex items-center justify-center shadow-lg transition transform hover:scale-110"
-                    >
-                      <Play className="w-6 h-6 fill-slate-900 ml-1" />
-                    </button>
-
-                  </div>
-                </>
-              ) : (
-                <div className="text-center p-6 space-y-3">
-
-                  <div className="w-12 h-12 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mx-auto">
-                    <VideoOff className="w-6 h-6" />
-                  </div>
-
-                  <p className="text-xs font-semibold text-slate-700">
-                    Video Belum Diatur
-                  </p>
-
-                </div>
-              )}
-
+                )}
+                {hasVideo ? (
+                  <button
+                    type="button"
+                    onClick={handlePlayVideo}
+                    className="pl-play"
+                    aria-label={`Putar video ${videoData.title || 'profil'}`}
+                  >
+                    <Play size={28} fill="currentColor" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <p className="pl-video__empty">Video belum diatur.</p>
+                )}
+              </div>
+            </ScrollReveal>
+          )}
+          {isAdmin && !loading && (
+            <div className="pl-admin-row">
+              <button type="button" onClick={handleOpenModal} className="pl-btn pl-btn--outline pl-btn--sm">
+                <Settings size={16} aria-hidden="true" />
+                {videoData ? 'Ubah video' : 'Tambah video'}
+              </button>
             </div>
-          </div>
+          )}
+        </section>
+      )}
 
-        </div>
-      </div>
+      {features.length > 0 && (
+        <section className="pl-wrap pl-section">
+          <SectionHeader title="Kenapa memilih PoliLand?" />
+          <ScrollReveal>
+            <ul className="pl-rail pl-rail--grid">
+              {features.map((feature) => (
+                <li key={feature.id || feature.title}>
+                  <article className="pl-card pl-feature">
+                    <span className="pl-icon">
+                      <CmsIcon name={feature.icon} size={24} />
+                    </span>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.description}</p>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </ScrollReveal>
+        </section>
+      )}
 
       {/* ==========================================
           VIDEO PLAYER MODAL
@@ -1069,7 +942,7 @@ export default function FeatureSection() {
                         e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                   placeholder="Contoh: Profil Perumahan PoliLand"
                 />
 
@@ -1095,7 +968,7 @@ export default function FeatureSection() {
                         e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] resize-none"
                   placeholder="Deskripsi video..."
                 />
 
@@ -1145,7 +1018,7 @@ export default function FeatureSection() {
                     className={`flex items-center justify-center gap-2 px-3 py-3 rounded-xl border text-xs font-semibold transition ${
                       videoSource ===
                       'upload'
-                        ? 'border-blue-500 bg-blue-50 text-blue-600'
+                        ? 'border-[#355a2c] bg-[#e8eee4] text-[#355a2c]'
                         : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                     }`}
                   >
@@ -1206,7 +1079,7 @@ export default function FeatureSection() {
 
                   <label
                     htmlFor="feature-video"
-                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-blue-300 transition"
+                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-[#cfddc8] transition"
                   >
 
                     <Video className="w-7 h-7 text-slate-400 mb-2" />
@@ -1259,7 +1132,7 @@ export default function FeatureSection() {
 
                 <label
                   htmlFor="feature-thumbnail"
-                  className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-blue-300 transition"
+                  className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-[#cfddc8] transition"
                 >
 
                   <ImageIcon className="w-6 h-6 text-slate-400 mb-2" />
@@ -1326,7 +1199,7 @@ export default function FeatureSection() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
                 >
 
                   {saving ? (
@@ -1349,6 +1222,6 @@ export default function FeatureSection() {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

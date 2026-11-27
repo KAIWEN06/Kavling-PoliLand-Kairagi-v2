@@ -1,37 +1,35 @@
-// src/components/landing/CTASection.jsx
 import React from 'react';
-import { useContact } from '../../hooks/useContact';
 import { MessageCircle } from 'lucide-react';
+import { useHomeContent } from '../../hooks/useHomeContent';
 import { waLink } from '../../hooks/useWhatsapp';
+import { SceneBackdrop, ScrollReveal } from '../poliland';
 
-export default function CTASection() {
-  const { getContactValue, loading } = useContact();
+/** Tanpa props, judul dan teksnya diatur Admin (sama dengan Beranda di aplikasi). */
+export default function CTASection({ title, text }) {
+  const { ctaTitle, ctaText, whatsapp } = useHomeContent();
+  const heading = title || ctaTitle;
+  const body = title ? text : ctaText;
+  const href = waLink(whatsapp);
 
-  // Ambil nomor WhatsApp dari database (dengan fallback jika kosong)
-  const whatsappLink = waLink(getContactValue('whatsapp'));
-  
-  // Bersihkan karakter non-angka untuk link WhatsApp (misal: spasi atau tanda hubung)
+  if (!heading) return null;
 
   return (
-    <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-950 rounded-2xl p-8 sm:p-12 text-center text-white shadow-xl relative overflow-hidden flex flex-col items-center justify-center">
-      <h2 className="text-2xl sm:text-3xl font-extrabold mb-2 tracking-tight">
-        Siap Memiliki Kavling Impian?
-      </h2>
-      <p className="text-xs sm:text-sm text-blue-100 max-w-md mb-6 font-normal">
-        Jangan lewatkan kesempatan emas untuk berinvestasi di lokasi terbaik di Manado.
-      </p>
-      
-      {!loading && whatsappLink && (
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-xs px-6 py-3 rounded-full transition-all duration-200 shadow-lg shadow-emerald-600/30"
-          >
-            <MessageCircle className="w-4 h-4 fill-white stroke-emerald-500" />
-            <span>Hubungi Kami via WhatsApp</span>
-          </a>
-      )}
+    <div className="pl-wrap pl-section">
+      <ScrollReveal variant="scale">
+        <section className="pl-cta pl-forest">
+          <SceneBackdrop height="58%" />
+          <div className="pl-cta__body">
+            <h2>{heading}</h2>
+            {body && <p>{body}</p>}
+            {href && (
+              <a href={href} target="_blank" rel="noopener noreferrer" className="pl-btn pl-btn--gold">
+                <MessageCircle size={20} aria-hidden="true" />
+                Hubungi via WhatsApp
+              </a>
+            )}
+          </div>
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

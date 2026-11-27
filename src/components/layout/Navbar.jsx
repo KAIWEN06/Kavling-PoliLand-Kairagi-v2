@@ -1,12 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Phone, LogOut, ShieldCheck } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Home, Map, HardHat, Images, Phone, LogOut, ShieldCheck, MessageCircle } from 'lucide-react';
 
-import PillNav from './PillNav';
-import Container from '../ui/Container';
-import logoImg from '../../assets/logos/logo.png';
+import logoImg from '../../assets/icons/icons.png';
 import { supabase } from '../../config/supabase';
-import { useWhatsappLink } from "../../hooks/useWhatsapp";
+import { useWhatsappLink } from '../../hooks/useWhatsapp';
+
+const NAV_ITEMS = [
+  { label: 'Beranda', href: '/' },
+  { label: 'Tentang', href: '/tentang' },
+  { label: 'Galeri', href: '/gallery' },
+  { label: 'Denah', href: '/siteplan' },
+  { label: 'Progres', href: '/#progress' },
+  { label: 'Kontak', href: '/#contact' },
+];
+
+// Urutan dan nama tab sama dengan MobileTabBar di aplikasi.
+const TABS = [
+  { label: 'Beranda', href: '/', icon: Home },
+  { label: 'Denah', href: '/siteplan', icon: Map },
+  { label: 'Progres', href: '/#progress', icon: HardHat },
+  { label: 'Galeri', href: '/gallery', icon: Images },
+  { label: 'Kontak', href: '/#contact', icon: Phone },
+];
+
+// Halaman yang dibuka dengan hero hijau: header transparan di atasnya.
+const DARK_HERO_ROUTES = ['/', '/tentang', '/gallery'];
 
 const Navbar = () => {
   const whatsappLink = useWhatsappLink();
@@ -17,32 +36,33 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // =========================================================
-  // SCROLL DETECTION
-  // =========================================================
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 0);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // =========================================================
-  // AUTH + ROLE
-  // =========================================================
+  // Gulir ke section untuk tautan seperti /#contact. Isi di atasnya dimuat
+  // belakangan, jadi posisinya diperbaiki sekali lagi setelah halaman tenang.
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const id = location.hash.slice(1);
+    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const first = setTimeout(go, 120);
+    const settle = setTimeout(go, 900);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(settle);
+    };
+  }, [location.pathname, location.hash, location.key]);
+
   useEffect(() => {
     let mounted = true;
 
     const checkUserAndRole = async (session) => {
       const currentUser = session?.user ?? null;
-
       if (!mounted) return;
-
       setUser(currentUser);
 
       if (!currentUser) {
@@ -57,42 +77,19 @@ const Navbar = () => {
           .eq('id', currentUser.id)
           .single();
 
-        if (error) {
-          console.error('Gagal mengambil role user:', error.message);
-
-          if (mounted) {
-            setIsAdmin(false);
-          }
-
-          return;
-        }
-
-        if (mounted) {
-          setIsAdmin(
-            profile &&
-            ['admin', 'editor'].includes(profile.role)
-          );
-        }
+        if (error) throw error;
+        if (mounted) setIsAdmin(['admin', 'editor'].includes(profile?.role));
       } catch (error) {
-        console.error('Gagal mengecek role:', error);
-
-        if (mounted) {
-          setIsAdmin(false);
-        }
+        console.error('Gagal mengambil role user:', error.message);
+        if (mounted) setIsAdmin(false);
       }
     };
 
-    // Cek session saat pertama kali navbar dimuat
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      checkUserAndRole(session);
-    });
+    supabase.auth.getSession().then(({ data: { session } }) => checkUserAndRole(session));
 
-    // Dengarkan perubahan auth
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      checkUserAndRole(session);
-    });
+    } = supabase.auth.onAuthStateChange((_event, session) => checkUserAndRole(session));
 
     return () => {
       mounted = false;
@@ -100,323 +97,84 @@ const Navbar = () => {
     };
   }, []);
 
-  // =========================================================
-  // LOGOUT
-  // =========================================================
   const handleLogout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
-
-      if (error) {
-        throw error;
-      }
-
+      if (error) throw error;
       setUser(null);
       setIsAdmin(false);
-
       navigate('/login');
     } catch (error) {
       console.error('Gagal logout:', error.message);
     }
   };
 
-  // =========================================================
-  // NAVIGATION
-  // =========================================================
-  const handleNavClick = (href) => {
-    // Internal route biasa
-    if (
-      href === '/' ||
-      href === '/tentang' ||
-      href === '/gallery' ||
-      href === '/siteplan' ||
-      href === '/maintenance'
-    ) {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
-
-      return;
-    }
-
-    // Anchor ke section Home
-    if (href.startsWith('/#')) {
-      const targetId = href.replace('/#', '');
-
-      if (location.pathname !== '/') {
-        navigate('/');
-
-        setTimeout(() => {
-          const element = document.getElementById(targetId);
-
-          if (element) {
-            element.scrollIntoView({
-              behavior: 'smooth',
-              block: 'start',
-            });
-          }
-        }, 150);
-      } else {
-        const element = document.getElementById(targetId);
-
-        if (element) {
-          element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }
-      }
-    }
-  };
-
-  // =========================================================
-  // NAVIGATION ITEMS
-  // =========================================================
-  const navItems = [
-    {
-      label: 'Home',
-      href: '/',
-    },
-    {
-      label: 'Tentang',
-      href: '/tentang',
-    },
-    {
-      label: 'Gallery',
-      href: '/gallery',
-    },
-    {
-      label: 'Siteplan',
-      href: '/siteplan',
-    },
-    {
-      label: 'Progress',
-      href: '/maintenance',
-    },
-    {
-      label: 'Kontak',
-      href: '/#contact',
-    },
-  ];
-
-  // =========================================================
-  // ACTIVE ROUTE
-  // =========================================================
-  const getActiveHref = () => {
-    if (location.pathname === '/') {
-      if (location.hash === '#contact') {
-        return '/#contact';
-      }
-
-      return '/';
-    }
-
-    if (location.pathname === '/tentang') {
-      return '/tentang';
-    }
-
-    if (location.pathname === '/gallery') {
-      return '/gallery';
-    }
-
-    if (location.pathname === '/siteplan') {
-      return '/siteplan';
-    }
-
-    if (location.pathname === '/maintenance') {
-      return '/maintenance';
-    }
-
-    return location.pathname;
-  };
+  const current = `${location.pathname}${location.hash}`;
+  const isCurrent = (href) => current === href;
+  const solid = scrolled || !DARK_HERO_ROUTES.includes(location.pathname);
 
   return (
-    <header
-      className={`
-        fixed
-        top-0
-        left-0
-        right-0
-        z-[1000]
-        transition-all
-        duration-300
-        ${
-          scrolled
-            ? 'bg-slate-900/90 backdrop-blur-md shadow-lg border-b border-slate-800/70'
-            : 'bg-transparent'
-        }
-      `}
-    >
-      <Container>
-        <div className="relative min-h-[72px] flex items-center">
+    <div className="pl-chrome">
+      <header className={`pl-header${solid ? ' is-solid' : ''}`}>
+        <div className="pl-wrap pl-header__row">
+          <Link to="/" className="pl-brand">
+            <img src={logoImg} alt="" width="36" height="36" />
+            <span>PoliLand</span>
+          </Link>
 
-          {/* =================================================
-              PILL NAV
-          ================================================= */}
-          <PillNav
-            logo={logoImg}
-            logoAlt="PoliLand Kairagi"
-            items={navItems}
-            activeHref={getActiveHref()}
-            className="poliland-pill-nav"
-            ease="power2.easeOut"
-            baseColor="#0f172a"
-            pillColor="#ffffff"
-            hoveredPillTextColor="#ffffff"
-            pillTextColor="#0f172a"
-          />
+          <nav aria-label="Menu utama">
+            <ul className="pl-nav">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <Link to={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          {/* =================================================
-              DESKTOP ACTIONS
-          ================================================= */}
-          <div
-            className="
-              hidden
-              md:flex
-              absolute
-              right-0
-              top-1/2
-              -translate-y-1/2
-              items-center
-              gap-2
-              z-[1001]
-            "
-          >
-
-            {/* WhatsApp */}
+          <div className="pl-header__actions">
             {!isAdmin && whatsappLink && (
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="
-                    inline-flex
-                    items-center
-                    gap-2
-                    bg-emerald-600
-                    hover:bg-emerald-500
-                    text-white
-                    text-xs
-                    font-semibold
-                    px-4
-                    py-2.5
-                    rounded-full
-                    transition-all
-                    duration-300
-                    shadow-md
-                    shadow-emerald-950/20
-                    active:scale-95
-                  "
-                >
-                  <Phone className="w-3.5 h-3.5 fill-current" />
-
-                  <span>WhatsApp</span>
-                </a>
+              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="pl-btn pl-btn--gold pl-btn--sm pl-header__wa">
+                <MessageCircle size={18} aria-hidden="true" />
+                WhatsApp
+              </a>
             )}
-
-            {/* User / Admin */}
+            {/* Di HP, Tentang tidak ada di tab bar. */}
+            <Link to="/tentang" className="pl-header__about">
+              Tentang
+            </Link>
+            {isAdmin && (
+              <span className="pl-admin-tag">
+                <ShieldCheck size={15} aria-hidden="true" />
+                Mode admin
+              </span>
+            )}
             {user && (
-              <div className="flex items-center gap-2">
-
-                {/* Admin Mode */}
-                {isAdmin && (
-                  <span
-                    className="
-                      inline-flex
-                      items-center
-                      gap-1.5
-                      bg-blue-500/10
-                      border
-                      border-blue-500/30
-                      text-blue-400
-                      text-[11px]
-                      font-medium
-                      px-3
-                      py-2
-                      rounded-full
-                    "
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-
-                    <span>Admin Mode</span>
-                  </span>
-                )}
-
-                {/* Logout */}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Keluar Akun"
-                  className="
-                    inline-flex
-                    items-center
-                    gap-1.5
-                    bg-rose-600/20
-                    hover:bg-rose-600
-                    text-rose-400
-                    hover:text-white
-                    text-xs
-                    font-semibold
-                    px-3
-                    py-2.5
-                    rounded-full
-                    border
-                    border-rose-500/30
-                    transition-all
-                    duration-200
-                    cursor-pointer
-                  "
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-
-                  <span>Logout</span>
-                </button>
-
-              </div>
-            )}
-
-          </div>
-
-          {/* =================================================
-              MOBILE ACTIONS
-              PillNav sudah memiliki hamburger sendiri.
-          ================================================= */}
-          {user && (
-            <div
-              className="
-                md:hidden
-                absolute
-                right-16
-                top-1/2
-                -translate-y-1/2
-                z-[1001]
-              "
-            >
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Keluar Akun"
-                className="
-                  inline-flex
-                  items-center
-                  justify-center
-                  w-9
-                  h-9
-                  rounded-full
-                  bg-rose-600/90
-                  text-white
-                  shadow-md
-                "
-              >
-                <LogOut className="w-4 h-4" />
+              <button type="button" onClick={handleLogout} className="pl-mini pl-mini--danger" aria-label="Keluar dari akun">
+                <LogOut size={18} aria-hidden="true" />
               </button>
-            </div>
-          )}
-
+            )}
+          </div>
         </div>
-      </Container>
-    </header>
+      </header>
+
+      <nav className="pl-tabbar" aria-label="Menu bawah">
+        <ul>
+          {TABS.map(({ label, href, icon: Icon }) => (
+            <li key={href}>
+              <Link to={href} className="pl-tab" aria-current={isCurrent(href) ? 'page' : undefined}>
+                <span className="pl-tab__icon">
+                  <Icon size={21} aria-hidden="true" />
+                </span>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 };
 

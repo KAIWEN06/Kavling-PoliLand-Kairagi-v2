@@ -94,7 +94,7 @@ export default function SearchBox({ lots = [], onSelectLot }) {
   return (
     <div ref={wrapperRef} className="relative w-full max-w-sm">
       <div className="relative flex items-center">
-        <span className="absolute left-3.5 text-gray-400">
+        <span className="absolute left-3.5 z-10 pointer-events-none text-[#5f5f66]">
           <svg
             className="w-4 h-4"
             fill="none"
@@ -125,7 +125,8 @@ export default function SearchBox({ lots = [], onSelectLot }) {
           }}
           onKeyDown={handleKeyDown}
           placeholder="Cari contoh: 001"
-          className="w-full pl-10 pr-10 py-2.5 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+          aria-label="Cari nomor kavling"
+          className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg text-base text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#cba044] transition-all"
         />
         {query && (
           <button
@@ -135,7 +136,8 @@ export default function SearchBox({ lots = [], onSelectLot }) {
               setIsOpen(false);
               setSelectedIndex(-1);
             }}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            aria-label="Hapus pencarian"
+            className="absolute right-0 w-11 h-11 flex items-center justify-center text-[#5f5f66] hover:text-gray-600 dark:hover:text-gray-200"
           >
             <svg
               className="w-4 h-4"
@@ -164,7 +166,7 @@ export default function SearchBox({ lots = [], onSelectLot }) {
                   onClick={() => handleSelect(lot)}
                   className={`w-full px-4 py-2.5 text-left flex items-center justify-between text-xs transition-colors ${
                     selectedIndex === index
-                      ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+                      ? "bg-[#e8eee4] dark:bg-blue-900/30 text-[#355a2c] dark:text-[#355a2c]"
                       : "hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-200"
                   }`}
                 >

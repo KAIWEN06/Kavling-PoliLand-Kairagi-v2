@@ -3,11 +3,12 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Minus, Settings, Trash2, Edit, X, Save, Loader2 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import { faqService } from '../../services/faqService';
+import { ScrollReveal, SectionHeader } from '../poliland';
 
 export default function FAQSection() {
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [openIndex, setOpenIndex] = useState(0);
+  const [openIndex, setOpenIndex] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
   // State Modal Admin
@@ -30,15 +31,7 @@ export default function FAQSection() {
     try {
       setLoading(true);
       const data = await faqService.getFaqs();
-      // Fallback data jika tabel di database masih kosong
-      if (!data || data.length === 0) {
-        setFaqs([
-          { id: '1', question: 'Apakah kavling sudah bersertifikat?', answer: 'Ya, seluruh kavling di PoliLand Kairagi sudah dilengkapi Sertifikat Hak Milik (SHM).' },
-          { id: '2', question: 'Bagaimana cara pembelian kavling?', answer: 'Anda dapat menghubungi tim pemasaran kami via WhatsApp atau mengunjungi kantor pemasaran kami untuk memilih nomor kavling.' }
-        ]);
-      } else {
-        setFaqs(data);
-      }
+      setFaqs(data || []);
     } catch (err) {
       console.error('Gagal memuat FAQ:', err);
     } finally {
@@ -113,72 +106,61 @@ export default function FAQSection() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="py-10 flex justify-center items-center">
-        <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-      </div>
-    );
-  }
+  if (!loading && !faqs.length && !isAdmin) return null;
 
   return (
-    <div className="space-y-4 relative">
-      
-      {/* Tombol Admin Panel */}
-      {isAdmin && (
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-xl font-bold text-slate-900">FAQ</h2>
-          <button
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md text-xs font-semibold transition"
-          >
-            <Plus className="w-3.5 h-3.5" /> Tambah FAQ
+    <section className="pl-section relative">
+      <SectionHeader title="Pertanyaan umum">
+        {isAdmin && (
+          <button type="button" onClick={handleOpenAddModal} className="pl-btn pl-btn--outline pl-btn--sm">
+            <Plus size={16} aria-hidden="true" /> Tambah pertanyaan
           </button>
-        </div>
-      )}
+        )}
+      </SectionHeader>
 
-      {!isAdmin && <h2 className="text-xl font-bold text-slate-900 mb-4">FAQ</h2>}
-
-      <div className="space-y-3">
-        {faqs.map((faq, idx) => (
-          <div key={faq.id || idx} className="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden relative group">
-            <div className="flex items-center justify-between pr-2">
-              <button
-                onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
-                className="w-full py-3 px-4 flex items-center justify-between text-left text-xs font-semibold text-slate-800"
-              >
-                <span>{faq.question}</span>
-                {openIndex === idx ? <Minus className="w-3.5 h-3.5 text-slate-500" /> : <Plus className="w-3.5 h-3.5 text-slate-500" />}
-              </button>
-
-              {isAdmin && (
-                <div className="flex items-center gap-1">
+      {loading ? (
+        <p className="pl-loading" role="status">
+          <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+          Memuat pertanyaan…
+        </p>
+      ) : faqs.length === 0 ? (
+        <p className="pl-empty">Belum ada pertanyaan.</p>
+      ) : (
+        <ScrollReveal>
+          <div className="pl-faq">
+            {faqs.map((faq, idx) => {
+              const open = openIndex === idx;
+              return (
+                <div key={faq.id || idx} className={`pl-card pl-faq__item${open ? ' is-open' : ''}`}>
                   <button
-                    onClick={() => handleOpenEditModal(faq)}
-                    className="p-1 text-amber-600 hover:bg-amber-50 rounded transition"
-                    title="Edit"
+                    type="button"
+                    className="pl-faq__q"
+                    aria-expanded={open}
+                    aria-controls={`faq-${idx}`}
+                    onClick={() => setOpenIndex(open ? null : idx)}
                   >
-                    <Edit className="w-3.5 h-3.5" />
+                    <span>{faq.question}</span>
+                    {open ? <Minus size={20} aria-hidden="true" /> : <Plus size={20} aria-hidden="true" />}
                   </button>
-                  <button
-                    onClick={() => handleDelete(faq.id)}
-                    className="p-1 text-red-600 hover:bg-red-50 rounded transition"
-                    title="Hapus"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div id={`faq-${idx}`} hidden={!open}>
+                    <p className="pl-faq__a">{faq.answer}</p>
+                    {isAdmin && (
+                      <div className="pl-faq__admin">
+                        <button type="button" onClick={() => handleOpenEditModal(faq)} className="pl-btn pl-btn--outline pl-btn--sm">
+                          <Edit size={15} aria-hidden="true" /> Ubah
+                        </button>
+                        <button type="button" onClick={() => handleDelete(faq.id)} className="pl-btn pl-btn--outline pl-btn--sm">
+                          <Trash2 size={15} aria-hidden="true" /> Hapus
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-
-            {openIndex === idx && (
-              <div className="px-4 pb-3 text-[11px] text-slate-500 leading-relaxed border-t border-slate-50 pt-2">
-                {faq.answer}
-              </div>
-            )}
+              );
+            })}
           </div>
-        ))}
-      </div>
+        </ScrollReveal>
+      )}
 
       {/* Modal Form Tambah/Edit FAQ */}
       {isModalOpen && (
@@ -209,7 +191,7 @@ export default function FAQSection() {
                   required
                   value={formData.question}
                   onChange={(e) => setFormData({ ...formData, question: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                   placeholder="Contoh: Apakah kavling sudah bersertifikat?"
                 />
               </div>
@@ -221,7 +203,7 @@ export default function FAQSection() {
                   required
                   value={formData.answer}
                   onChange={(e) => setFormData({ ...formData, answer: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                   placeholder="Tuliskan jawaban lengkap di sini..."
                 />
               </div>
@@ -237,7 +219,7 @@ export default function FAQSection() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   Simpan
@@ -248,6 +230,6 @@ export default function FAQSection() {
         </div>
       )}
 
-    </div>
+    </section>
   );
 }

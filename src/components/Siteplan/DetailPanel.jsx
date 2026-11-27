@@ -138,7 +138,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
           {/* Header */}
           <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div>
-              <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[#355a2c] uppercase tracking-wider">
                 Detail Kavling
               </span>
               <h3 className="text-xl font-bold text-gray-900">
@@ -175,7 +175,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
 
                     <button
                       onClick={() => navigate(`/lot/${lotIdentifier}/360`)}
-                      className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-2 active:scale-95"
+                      className="px-5 py-2.5 bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-2 active:scale-95"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -186,11 +186,11 @@ export default function DetailPanel({ selectedLot, onClose }) {
                   </div>
                 </>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2 bg-slate-900/50">
+                <div className="w-full h-full flex flex-col items-center justify-center text-gray-300 gap-2 bg-slate-900/50">
                   <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 font-bold text-xs">
                     360°
                   </div>
-                  <span className="text-xs font-medium text-gray-400">
+                  <span className="text-xs font-medium text-gray-300">
                     Foto 360° belum tersedia
                   </span>
                 </div>
@@ -218,13 +218,13 @@ export default function DetailPanel({ selectedLot, onClose }) {
               </h4>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-white p-3 rounded-lg border border-gray-100 shadow-sm">
-                  <span className="text-xs text-gray-400 block">Luas Tanah</span>
+                  <span className="text-xs text-[#5f5f66] block">Luas Tanah</span>
                   <span className="font-bold text-gray-800 text-sm">
                     {displayLot.area ? `${displayLot.area} m²` : "-"}
                   </span>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-100 shadow-sm">
-                  <span className="text-xs text-gray-400 block">Dimensi</span>
+                  <span className="text-xs text-[#5f5f66] block">Dimensi</span>
                   <span className="font-bold text-gray-800 text-sm">
                     {displayLot.dimension || "-"}
                   </span>
@@ -264,7 +264,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
 
               {/* Tab Content: Cash */}
               {activeTab === "cash" && (
-                <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
+                <div className="bg-[#e8eee4] p-4 rounded-xl border border-[#cfddc8] space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-medium text-gray-600">
                       Harga Cash Promo
@@ -275,16 +275,16 @@ export default function DetailPanel({ selectedLot, onClose }) {
                   </div>
 
                   {displayLot.promo_price && displayLot.cash_price && (
-                    <div className="flex justify-between items-center text-xs border-t border-blue-100/60 pt-2">
+                    <div className="flex justify-between items-center text-xs border-t border-[#cfddc8] pt-2">
                       <span className="text-gray-500">Harga Cash Normal</span>
-                      <span className="text-gray-400 line-through">
+                      <span className="text-[#5f5f66] line-through">
                         {formatPrice(displayLot.cash_price)}
                       </span>
                     </div>
                   )}
 
-                  <div className="text-[11px] text-blue-700 bg-blue-100/60 p-2.5 rounded-lg leading-relaxed">
-                    💡 Pembayaran cash keras berlaku untuk lunas seketika atau sesuai kesepakatan akad jual beli.
+                  <div className="text-[11px] text-[#355a2c] bg-[#e8eee4] p-2.5 rounded-lg leading-relaxed">
+                    Pembayaran cash keras berlaku untuk lunas seketika atau sesuai kesepakatan akad jual beli.
                   </div>
                 </div>
               )}
@@ -318,7 +318,7 @@ export default function DetailPanel({ selectedLot, onClose }) {
                                   Durasi {plan.months} Bulan
                                 </div>
                               </td>
-                              <td className="p-3 text-right font-bold text-blue-600 text-sm">
+                              <td className="p-3 text-right font-bold text-[#355a2c] text-sm">
                                 {formatPrice(monthlyEstimate(plan))}
                               </td>
                             </tr>

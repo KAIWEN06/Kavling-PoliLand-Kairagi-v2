@@ -1,16 +1,22 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import FloatingWhatsapp from '../components/landing/FloatingWhatsapp';
 
 const MainLayout = () => {
+  const { pathname } = useLocation();
+  const isMap = pathname === '/siteplan';
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
+    <div className={`min-h-screen flex flex-col${isMap ? ' pl-map-layout' : ' pl-has-tabbar'}`}>
       <Navbar />
-      <main className="flex-grow">
+      <main className="pl-page flex-grow">
         <Outlet />
       </main>
-      <Footer />
+      {/* Denah memakai satu layar penuh, jadi tanpa footer. */}
+      {!isMap && <Footer />}
+      {pathname === '/' && <FloatingWhatsapp />}
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Clock, MessageCircle, Settings, X, Save, Loader2 }
 import { supabase } from '../../config/supabase';
 import { contactService } from '../../services/contactService';
 import { waLink } from '../../hooks/useWhatsapp';
+import { ScrollReveal, SectionHeader } from '../poliland';
 
 export default function ContactSection() {
   const { getContactValue, loading, refetch } = useContact();
@@ -108,78 +109,63 @@ export default function ContactSection() {
     }
   };
 
-  if (loading) return null;
+  const phone = getContactValue('phone', '');
+  const email = getContactValue('email', '');
+  const whatsappHref = waLink(getContactValue('whatsapp', ''));
+  const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
 
-  const address = getContactValue('address', 'Alamat belum diatur');
-  const phone = getContactValue('phone', '-');
-  const email = getContactValue('email', '-');
-  const operationalHours = getContactValue('operational_hours', '-');
-  const whatsapp = getContactValue('whatsapp', '');
+  const cards = [
+    { label: 'Alamat', value: getContactValue('address', ''), icon: MapPin },
+    { label: 'Telepon', value: phone, icon: Phone, href: phoneHref, gold: true },
+    { label: 'Email', value: email, icon: Mail, href: email ? `mailto:${email}` : '' },
+    { label: 'Jam operasional', value: getContactValue('operational_hours', ''), icon: Clock, gold: true },
+  ].filter((card) => card.value);
 
   return (
-    <section className="py-16 px-6 max-w-7xl mx-auto space-y-10 relative">
-      
-      {isAdmin && (
-        <div className="absolute top-8 right-6 z-20">
-          <button
-            onClick={handleOpenModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg text-xs font-semibold transition transform hover:scale-105"
-            title="Edit Informasi Kontak"
-          >
-            <Settings className="w-4 h-4" />
-            Edit Kontak
+    // id ini tujuan tab "Kontak".
+    <section id="contact" className="pl-wrap pl-section relative">
+      <SectionHeader title="Hubungi kami">
+        {isAdmin && !loading && (
+          <button type="button" onClick={handleOpenModal} className="pl-btn pl-btn--outline pl-btn--sm">
+            <Settings size={16} aria-hidden="true" /> Ubah kontak
           </button>
-        </div>
-      )}
+        )}
+      </SectionHeader>
 
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Hubungi Kami</h2>
-        <p className="text-slate-500 text-xs md:text-sm">Silakan kunjungi lokasi atau hubungi marketing kami untuk informasi unit.</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">
-            <MapPin className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-slate-900 text-sm">Alamat Lokasi</h3>
-          <p className="text-slate-500 text-xs leading-relaxed">{address}</p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-            <Phone className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-slate-900 text-sm">Telepon / WhatsApp</h3>
-          <p className="text-slate-500 text-xs">{phone}</p>
-          {whatsapp && (
-            <a 
-              href={waLink(whatsapp)} 
-              target="_blank" 
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:underline"
-            >
-              <MessageCircle className="w-3.5 h-3.5" /> Chat via WhatsApp
+      {loading ? (
+        <p className="pl-loading" role="status">
+          <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+          Memuat kontak…
+        </p>
+      ) : cards.length === 0 && !whatsappHref ? (
+        <p className="pl-empty">Informasi kontak akan segera ditambahkan.</p>
+      ) : (
+        <ScrollReveal>
+          <ul className="pl-contacts pl-contacts--wide">
+            {cards.map(({ label, value, icon: Icon, href, gold }) => {
+              const Tag = href ? 'a' : 'div';
+              return (
+                <li key={label}>
+                  <Tag className="pl-card pl-contact" href={href || undefined}>
+                    <span className={`pl-icon${gold ? ' pl-icon--gold' : ''}`}>
+                      <Icon size={22} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="pl-contact__label">{label}</span>
+                      <span className="pl-contact__value">{value}</span>
+                    </span>
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+          {whatsappHref && (
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="pl-btn pl-btn--forest pl-contacts__wa">
+              <MessageCircle size={20} aria-hidden="true" /> Hubungi lewat WhatsApp
             </a>
           )}
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-            <Mail className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-slate-900 text-sm">Email Resmi</h3>
-          <p className="text-slate-500 text-xs">{email}</p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            <Clock className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-slate-900 text-sm">Jam Operasional</h3>
-          <p className="text-slate-500 text-xs">{operationalHours}</p>
-        </div>
-      </div>
+        </ScrollReveal>
+      )}
 
       {/* Modal Form Edit Kontak untuk Admin */}
       {isModalOpen && (
@@ -210,7 +196,7 @@ export default function ContactSection() {
                   rows="2"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -220,7 +206,7 @@ export default function ContactSection() {
                   type="text" 
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -230,7 +216,7 @@ export default function ContactSection() {
                   type="text" 
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -240,7 +226,7 @@ export default function ContactSection() {
                   type="email" 
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                 />
               </div>
 
@@ -253,14 +239,14 @@ export default function ContactSection() {
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] bg-white"
                   />
                   <input 
                     type="time" 
                     required
                     value={closeTime}
                     onChange={(e) => setCloseTime(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] bg-white"
                   />
                 </div>
                 <p className="text-[10px] text-slate-400 mt-1">Admin tinggal mengeklik ikon jam/memilih waktu secara presisi.</p>
@@ -277,7 +263,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   Simpan Perubahan

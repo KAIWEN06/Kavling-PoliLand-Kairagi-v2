@@ -65,7 +65,7 @@ export default function Lot360Viewer() {
 
   if (loading) {
     return (
-      <div className="w-screen h-screen bg-slate-950 flex items-center justify-center text-white">
+      <div className="w-screen h-screen bg-[#14210f] flex items-center justify-center text-white">
         <p className="animate-pulse text-sm">Memuat lingkungan 360°...</p>
       </div>
     );
@@ -73,11 +73,11 @@ export default function Lot360Viewer() {
 
   if (!lotData) {
     return (
-      <div className="w-screen h-screen bg-slate-950 flex flex-col items-center justify-center text-white p-4">
-        <p className="text-slate-400 mb-4 text-sm">Kavling dengan nomor "{lotNumber}" tidak ditemukan.</p>
+      <div className="w-screen h-screen bg-[#14210f] flex flex-col items-center justify-center text-white p-4">
+        <p className="text-slate-200 mb-4 text-sm">Kavling dengan nomor "{lotNumber}" tidak ditemukan.</p>
         <button
           onClick={() => navigate(-1)}
-          className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold transition"
+          className="px-4 py-2 min-h-[44px] bg-[#cba044] text-[#1b1f1a] hover:bg-[#d9b25c] rounded-xl text-xs font-semibold transition"
         >
           Kembali
         </button>
@@ -86,13 +86,14 @@ export default function Lot360Viewer() {
   }
 
   return (
-    <div className="relative w-screen h-screen bg-slate-950 flex flex-col overflow-hidden">
+    <div className="relative w-screen h-screen bg-[#14210f] flex flex-col overflow-hidden">
       {/* Top Header Controls */}
-      <div className="absolute top-4 left-4 z-20 flex items-center gap-3 bg-slate-900/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-slate-800 text-white shadow-xl">
+      <div className="absolute top-4 left-4 z-20 flex items-center gap-3 bg-[#1f3519]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 text-white shadow-xl">
         {/* DIPERBAIKI: Tombol kembali diberi fungsi onClick */}
         <button
           onClick={() => navigate(-1)}
-          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer"
+          aria-label="Kembali"
+          className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-200 hover:text-white transition cursor-pointer"
           title="Kembali"
         >
           ✕
@@ -101,8 +102,8 @@ export default function Lot360Viewer() {
           <h1 className="text-xs font-bold uppercase tracking-wider text-slate-200">
             Kavling {lotData.lot_number || lotData.polygon_id}
           </h1>
-          <p className="text-[10px] text-slate-400">
-            Status: <span className="capitalize font-medium text-emerald-400">{lotData.status || 'Tersedia'}</span>
+          <p className="text-[10px] text-slate-200">
+            Status: <span className="capitalize font-medium text-[#f4d69a]">{lotData.status || 'Tersedia'}</span>
           </p>
         </div>
       </div>

@@ -8,7 +8,7 @@ export default function ZoomControl({
   isMinScale = false,
 }) {
   const buttonClass =
-    "w-10 h-10 flex items-center justify-center rounded-xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/95 dark:disabled:hover:bg-gray-900/95";
+    "w-11 h-11 flex items-center justify-center rounded-xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/95 dark:disabled:hover:bg-gray-900/95";
 
   return (
     <div className="absolute z-40 bottom-6 right-6 flex flex-col gap-2">

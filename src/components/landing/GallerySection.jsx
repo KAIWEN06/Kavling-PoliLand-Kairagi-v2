@@ -10,11 +10,16 @@ import {
   Save,
   Upload,
   Image as ImageIcon,
+  ArrowRight,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ScrollReveal, SectionHeader } from '../poliland';
+import PhotoDialog from '../poliland/PhotoDialog';
 import { supabase } from '../../config/supabase';
 
-export default function GallerySection() {
-  const { galleryItems, loading, refetch } = useGallery(false);
+export default function GallerySection({ fullPage = false }) {
+  const { galleryItems, loading, error, refreshGallery: refetch } = useGallery(false);
+  const [viewing, setViewing] = useState(null);
 
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [isAdmin, setIsAdmin] = useState(false);
@@ -387,169 +392,104 @@ export default function GallerySection() {
   };
 
   // =========================
-  // LOADING
-  // =========================
-  if (loading) {
-    return (
-      <div className="py-20 flex justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
-
-  // =========================
   // CATEGORY
   // =========================
   const categories = [
     'Semua',
-    ...new Set(
-      galleryItems
-        .map((item) => item.category)
-        .filter(Boolean)
-    ),
+    ...new Set(galleryItems.map((item) => item.category).filter(Boolean)),
   ];
 
   const filteredItems =
     selectedCategory === 'Semua'
       ? galleryItems
-      : galleryItems.filter(
-          (item) =>
-            item.category === selectedCategory
-        );
+      : galleryItems.filter((item) => item.category === selectedCategory);
+
+  // Di Beranda, bagian kosong disembunyikan dari pengunjung.
+  if (!fullPage && !loading && !galleryItems.length && !isAdmin) {
+    return null;
+  }
 
   // =========================
   // RENDER
   // =========================
   return (
-    <section className="py-16 px-6 max-w-7xl mx-auto space-y-8 relative">
+    <section className="pl-wrap pl-section">
+      <SectionHeader title={fullPage ? 'Foto kawasan' : 'Galeri & fasilitas'}>
+        {!fullPage && galleryItems.length > 0 && (
+          <Link to="/gallery" className="pl-link">
+            Lihat semua
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+      </SectionHeader>
 
-      {/* =========================================
-          ADMIN ADD BUTTON
-      ========================================= */}
       {isAdmin && (
-        <div className="flex justify-end">
-          <button
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg text-xs font-semibold transition"
-          >
-            <Plus className="w-4 h-4" />
-            Tambah Galeri
+        <div className="pl-admin-row pl-admin-row--top">
+          <button type="button" onClick={handleOpenAddModal} className="pl-btn pl-btn--outline pl-btn--sm">
+            <Plus size={16} aria-hidden="true" />
+            Tambah foto
           </button>
         </div>
       )}
 
-      {/* =========================================
-          HEADER
-      ========================================= */}
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
-          Galeri & Dokumentasi
-        </h2>
+      {categories.length > 2 && (
+        <div className="pl-chips pl-rail" role="group" aria-label="Saring foto">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className="pl-chip"
+              aria-pressed={selectedCategory === cat}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
-        <p className="text-slate-500 text-sm max-w-xl mx-auto">
-          Dokumentasi fasilitas dan kawasan perumahan kami.
+      {loading ? (
+        <p className="pl-loading" role="status">
+          <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+          Memuat foto…
         </p>
-      </div>
-
-      {/* =========================================
-          CATEGORY FILTER
-      ========================================= */}
-      <div className="flex flex-wrap justify-center gap-2">
-        {categories.map((cat, idx) => (
-          <button
-            key={idx}
-            onClick={() =>
-              setSelectedCategory(cat)
-            }
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              selectedCategory === cat
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* =========================================
-          GALLERY GRID
-      ========================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredItems.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition group relative"
-          >
-
-            {/* ADMIN ACTION BUTTON */}
-            {isAdmin && (
-              <div className="absolute top-3 right-3 z-10 flex gap-1.5">
-                <button
-                  onClick={() =>
-                    handleOpenEditModal(item)
-                  }
-                  className="p-2 bg-white/90 hover:bg-white text-amber-600 rounded-lg shadow-md transition"
-                  title="Edit"
-                >
-                  <Edit className="w-3.5 h-3.5" />
-                </button>
-
-                <button
-                  onClick={() =>
-                    handleDelete(item)
-                  }
-                  className="p-2 bg-white/90 hover:bg-white text-red-600 rounded-lg shadow-md transition"
-                  title="Hapus"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-
-            {/* IMAGE */}
-            <div className="h-56 overflow-hidden relative bg-slate-100">
-              <img
-                src={item.image_url}
-                alt={item.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-
-              <span className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold px-3 py-1 rounded-full">
-                {item.category}
-              </span>
-            </div>
-
-            {/* CONTENT */}
-            <div className="p-5 space-y-1">
-              <h3 className="font-bold text-slate-900 text-sm">
-                {item.title}
-              </h3>
-
-              <p className="text-slate-500 text-xs leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* =========================================
-          EMPTY STATE
-      ========================================= */}
-      {filteredItems.length === 0 && (
-        <div className="text-center py-16">
-          <ImageIcon className="w-10 h-10 mx-auto text-slate-300 mb-3" />
-
-          <p className="text-sm font-semibold text-slate-500">
-            Belum ada foto
-          </p>
-
-          <p className="text-xs text-slate-400 mt-1">
-            Belum ada dokumentasi pada kategori ini.
-          </p>
+      ) : error ? (
+        <div className="pl-empty" role="alert">
+          <p>Foto belum bisa dimuat. Periksa koneksi, lalu coba lagi.</p>
+          <button type="button" className="pl-btn pl-btn--outline pl-btn--sm" onClick={refetch}>Coba lagi</button>
         </div>
+      ) : filteredItems.length === 0 ? (
+        <p className="pl-empty">Belum ada foto untuk ditampilkan.</p>
+      ) : (
+        <ScrollReveal>
+          <ul className={fullPage ? 'pl-gallery-grid' : 'pl-rail pl-rail--grid'}>
+            {filteredItems.map((item) => (
+              <li key={item.id} className="pl-photo">
+                {isAdmin && (
+                  <div className="pl-photo__admin">
+                    <button type="button" className="pl-mini" aria-label={`Ubah foto ${item.title}`} onClick={() => handleOpenEditModal(item)}>
+                      <Edit size={18} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="pl-mini pl-mini--danger" aria-label={`Hapus foto ${item.title}`} onClick={() => handleDelete(item)}>
+                      <Trash2 size={18} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                <button type="button" className="pl-photo__open" aria-label={`Lihat foto ${item.title}`} onClick={() => setViewing(item)}>
+                  <img src={item.image_url} alt="" loading="lazy" decoding="async" />
+                  {item.category && !isAdmin && <span className="pl-photo__tag">{item.category}</span>}
+                  <span className="pl-photo__cap">
+                    <strong>{item.title}</strong>
+                    {item.description && <span>{item.description}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </ScrollReveal>
       )}
+
+      <PhotoDialog item={viewing} onClose={() => setViewing(null)} />
 
       {/* =========================================
           MODAL ADD / EDIT
@@ -611,7 +551,7 @@ export default function GallerySection() {
                       title: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                   placeholder="Contoh: Area Taman"
                 />
               </div>
@@ -632,7 +572,7 @@ export default function GallerySection() {
                       category: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044]"
                   placeholder="Contoh: Fasilitas, Unit, Lingkungan"
                 />
               </div>
@@ -647,7 +587,7 @@ export default function GallerySection() {
 
                 <label
                   htmlFor="gallery-image"
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-blue-300 transition"
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-[#cfddc8] transition"
                 >
                   <Upload className="w-6 h-6 text-slate-400 mb-2" />
 
@@ -716,7 +656,7 @@ export default function GallerySection() {
                       description: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#cba044] resize-none"
                   placeholder="Deskripsi foto..."
                 />
               </div>
@@ -736,7 +676,7 @@ export default function GallerySection() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#355a2c] hover:bg-[#2b4824] text-white text-xs font-semibold shadow-lg transition disabled:opacity-50"
                 >
                   {saving ? (
                     <>
