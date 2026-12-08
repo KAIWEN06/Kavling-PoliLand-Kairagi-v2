@@ -1,17 +1,17 @@
-# Graph Report - poliland-web  (2026-11-27)
+# Graph Report - poliland-web  (2026-12-08)
 
 ## Corpus Check
-- 172 files · ~64,655 words
+- 172 files · ~64,708 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .css 7, (none) 1, .ico 1)
 
 ## Summary
-- 844 nodes · 1612 edges · 105 communities (50 shown, 55 thin omitted)
+- 845 nodes · 1613 edges · 100 communities (44 shown, 56 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3ef6693d`
+- Built from commit: `f49f8e76`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,15 +21,13 @@
 - shadcn Config
 - Siteplan Map
 - dependencies
-- Lot360Viewer.jsx
+- PillNav.jsx
 - package.json
 - GalleryFilter.jsx
 - index.js
 - Button.jsx
 - add-svg-ids.js
-- index.jsx
 - PolygonLayer.vue
-- useGallery.js
 - SVG Polygon Helpers
 - React + Vite
 - Lint Config
@@ -48,10 +46,8 @@
 - PaymentSimulation.vue
 - siteplanCamera.ts
 - siteplanRoads.ts
-- About.jsx
 - DenahApp.vue
 - shareLot.ts
-- lucide-react
 - syncViewedBlock
 - handleWheel
 - main.jsx
@@ -61,7 +57,6 @@
 - motionTokens.ts
 - siteplanBlocks.ts
 - useSiteplanNavigation
-- ProgressSection.jsx
 - NearbyFacilities.vue
 - ionic.js
 - onPointerUp
@@ -82,33 +77,33 @@
 2. `supabase` - 24 edges
 3. `react-router-dom` - 22 edges
 4. `lucide-react` - 21 edges
-5. `vue` - 20 edges
-6. `ScrollReveal()` - 20 edges
+5. `ScrollReveal()` - 20 edges
+6. `vue` - 20 edges
 7. `SectionHeader()` - 18 edges
-8. `getLotId()` - 14 edges
-9. `useHomeContent()` - 14 edges
-10. `AppRoutes()` - 14 edges
+8. `AppRoutes()` - 14 edges
+9. `getLotId()` - 14 edges
+10. `useHomeContent()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `selectedLotIds` --calls--> `getLotId()`  [EXTRACTED]
   src/denah/components/siteplan/SiteplanMap.vue → src/denah/utils/siteplan.ts
-- `App()` --calls--> `AppRoutes()`  [EXTRACTED]
-  src/App.jsx → src/routes/AppRoutes.jsx
-- `AboutSection()` --calls--> `useHomeContent()`  [EXTRACTED]
-  src/components/landing/AboutSection.jsx → src/hooks/useHomeContent.js
-- `CTASection()` --calls--> `ScrollReveal()`  [EXTRACTED]
-  src/components/landing/CTASection.jsx → src/components/poliland/index.jsx
-- `CTASection()` --calls--> `waLink()`  [EXTRACTED]
-  src/components/landing/CTASection.jsx → src/hooks/useWhatsapp.js
+- `AppRoutes()` --calls--> `MainLayout()`  [EXTRACTED]
+  src/routes/AppRoutes.jsx → src/layouts/MainLayout.jsx
+- `AppRoutes()` --calls--> `Lot360Viewer()`  [EXTRACTED]
+  src/routes/AppRoutes.jsx → src/pages/public/Lot360Viewer.jsx
+- `DenahPeta()` --calls--> `useWhatsappLink()`  [EXTRACTED]
+  src/denah/DenahPeta.jsx → src/hooks/useWhatsapp.js
+- `ContactSection()` --calls--> `useContact()`  [EXTRACTED]
+  src/components/landing/ContactSection.jsx → src/hooks/useContact.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (105 total, 55 thin omitted)
+## Communities (100 total, 56 thin omitted)
 
 ### Community 0 - "react"
-Cohesion: 0.11
-Nodes (13): react, react-router-dom, StateScreen(), supabase, ForgotPassword(), Login(), Register(), ResetPassword() (+5 more)
+Cohesion: 0.05
+Nodes (65): lucide-react, react, react-router-dom, App(), AboutSection(), ContactSection(), CTASection(), FAQSection() (+57 more)
 
 ### Community 1 - "landing/ContactSection.jsx"
 Cohesion: 0.14
@@ -120,15 +115,11 @@ Nodes (22): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent 
 
 ### Community 3 - "Siteplan Map"
 Cohesion: 0.18
-Nodes (8): react-zoom-pan-pinch@^4.2.0, react-zoom-pan-pinch, PolygonLayer(), Siteplan(), useSiteplan(), loadLots(), lotService, getLots()
+Nodes (8): PanoramaPreview(), PolygonLayer(), Siteplan(), useSiteplan(), loadLots(), Lot360Viewer(), lotService, getLots()
 
 ### Community 4 - "dependencies"
-Cohesion: 0.09
-Nodes (23): dependencies, @fontsource/inter@^5.3.0, @fontsource-variable/geist@^5.3.0, framer-motion@^11.0.0, gsap@^3.15.0, ionicons@^8.1.1, lucide-react@^1.37.0, react@^18.3.1 (+15 more)
-
-### Community 5 - "Lot360Viewer.jsx"
-Cohesion: 0.24
-Nodes (8): @photo-sphere-viewer/core@^5.15.1, @photo-sphere-viewer/gyroscope-plugin@^5.15.1, @photo-sphere-viewer/markers-plugin@^5.15.1, @photo-sphere-viewer/core, @photo-sphere-viewer/gyroscope-plugin, @photo-sphere-viewer/markers-plugin, PanoramaPreview(), Lot360Viewer()
+Cohesion: 0.07
+Nodes (29): dependencies, @fontsource/inter@^5.3.0, @fontsource-variable/geist@^5.3.0, framer-motion@^11.0.0, ionicons@^8.1.1, lucide-react@^1.37.0, @photo-sphere-viewer/core@^5.15.1, @photo-sphere-viewer/gyroscope-plugin@^5.15.1 (+21 more)
 
 ### Community 6 - "package.json"
 Cohesion: 0.10
@@ -142,17 +133,9 @@ Nodes (8): @base-ui/react@^1.8.0, class-variance-authority@^0.7.1, cn@^0.3.0, @b
 Cohesion: 0.25
 Nodes (5): __dirname, __filename, INPUT, OUTPUT, svg
 
-### Community 11 - "index.jsx"
-Cohesion: 0.17
-Nodes (18): AboutSection(), ContactSection(), FAQSection(), GallerySection(), ProgressSection(), DenahPeta, MapPreview(), SiteplanSection() (+10 more)
-
 ### Community 12 - "PolygonLayer.vue"
 Cohesion: 0.12
 Nodes (31): container, emit, handleClick(), props, updateColors(), viewportBoxStyle, worldStyle, applyFocus() (+23 more)
-
-### Community 13 - "useGallery.js"
-Cohesion: 0.42
-Nodes (4): PhotoDialog(), useGallery(), GalleryAdmin(), galleryService
 
 ### Community 14 - "SVG Polygon Helpers"
 Cohesion: 0.46
@@ -206,10 +189,6 @@ Nodes (18): holes, props, shade, advanceClock(), Camera, cameraEase, clamp(), cr
 Cohesion: 0.10
 Nodes (17): Cubic, Curve, extension(), HUB_TO_NORTH, HUB_TO_SOUTH, northTour, northVisit, sampleCurve() (+9 more)
 
-### Community 75 - "About.jsx"
-Cohesion: 0.25
-Nodes (14): CTASection(), HeroSection(), HeroTitle(), SceneBackdrop(), EMPTY, fetchContent(), HOME_KEYS, parseList() (+6 more)
-
 ### Community 76 - "DenahApp.vue"
 Cohesion: 0.14
 Nodes (14): { blocks, activeBlock, openBlock, openLot, tapLot, showOverview, back }, currentRotation, failed, hoveredLot, load(), lots, progress, props (+6 more)
@@ -217,10 +196,6 @@ Nodes (14): { blocks, activeBlock, openBlock, openLot, tapLot, showOverview, bac
 ### Community 77 - "shareLot.ts"
 Cohesion: 0.25
 Nodes (13): { share, copy }, useShareLot(), copy(), share(), show(), toastMessage, useToast(), copyText() (+5 more)
-
-### Community 78 - "lucide-react"
-Cohesion: 0.30
-Nodes (9): lucide-react, FeatureSection(), CmsIcon(), ICONS, featureService, getYouTubeEmbedUrl(), getYouTubeThumbnail(), getYouTubeVideoId() (+1 more)
 
 ### Community 79 - "syncViewedBlock"
 Cohesion: 0.22
@@ -231,8 +206,8 @@ Cohesion: 0.23
 Nodes (14): clamp(), commitCamera(), getCenter(), getDistance(), handleWheel(), isFromControls(), onPointerDown(), onPointerMove() (+6 more)
 
 ### Community 81 - "main.jsx"
-Cohesion: 0.19
-Nodes (8): @fontsource/plus-jakarta-sans@^5.3.0, @fontsource-variable/fraunces@^5.3.0, react-dom@^18.3.1, @fontsource/plus-jakarta-sans, @fontsource-variable/fraunces, react-dom, App(), ScrollToTop()
+Cohesion: 0.22
+Nodes (6): @fontsource/plus-jakarta-sans@^5.3.0, @fontsource-variable/fraunces@^5.3.0, react-dom@^18.3.1, @fontsource/plus-jakarta-sans, @fontsource-variable/fraunces, react-dom
 
 ### Community 82 - "vue"
 Cohesion: 0.18
@@ -257,10 +232,6 @@ Nodes (5): SiteplanLevel, SiteplanLot, buildSiteplanBlocks(), PHYSICAL_BLOCKS, S
 ### Community 87 - "useSiteplanNavigation"
 Cohesion: 0.31
 Nodes (8): runBackHandlers(), useSiteplanNavigation(), onKeydown(), openBlock(), openLot(), tapLot(), handleLotSelection(), findBlockOfLot()
-
-### Community 88 - "ProgressSection.jsx"
-Cohesion: 0.39
-Nodes (5): formatDate(), STATUS_LABEL, useProgress(), ProgressAdmin(), progressService
 
 ### Community 89 - "NearbyFacilities.vue"
 Cohesion: 0.33
@@ -307,16 +278,16 @@ Cohesion: 0.60
 Nodes (5): flyTo(), renderCamera(), renderLineScale(), renderTransform(), toTransform()
 
 ## Knowledge Gaps
-- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vue` connect `vue` to `useBackStack.ts`, `landing/ContactSection.jsx`, `package.json`, `DetailPanel.vue`, `PaymentSimulation.vue`, `siteplanCamera.ts`, `PolygonLayer.vue`, `shareLot.ts`, `DenahApp.vue`, `SiteplanTraffic.vue`, `SiteplanMap.vue`, `SearchBox.vue`, `siteplanBlocks.ts`, `NearbyFacilities.vue`, `ionic.js`, `SiteplanScenery.vue`?**
-  _High betweenness centrality (0.290) - this node is a cross-community bridge._
+  _High betweenness centrality (0.289) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.10853658536585366 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `landing/ContactSection.jsx`, `Siteplan Map`, `dependencies`, `Lot360Viewer.jsx`, `package.json`, `GalleryFilter.jsx`, `SearchBox.jsx`, `index.jsx`, `About.jsx`, `useGallery.js`, `lucide-react`, `main.jsx`, `ProgressSection.jsx`?**
+  _Cohesion score 0.05324481777536919 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `landing/ContactSection.jsx`, `Siteplan Map`, `dependencies`, `PillNav.jsx`, `package.json`, `GalleryFilter.jsx`, `SearchBox.jsx`, `main.jsx`?**
   _High betweenness centrality (0.146) - this node is a cross-community bridge._
 - **Should `landing/ContactSection.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
@@ -325,4 +296,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `shadcn Config` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._

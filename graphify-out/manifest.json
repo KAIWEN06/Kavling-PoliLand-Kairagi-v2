@@ -726,10 +726,10 @@
     "semantic_hash": "bba2930fd069dfd5c52e79b984ced2f3"
   },
   "vercel.json": {
-    "mtime": 1788118508.4322073,
-    "seen": 1795760330.2660158,
-    "ast_hash": "493ac9209793531721c9e3b095e48d30",
-    "semantic_hash": "493ac9209793531721c9e3b095e48d30"
+    "mtime": 1796735027.7476552,
+    "seen": 1796735050.207805,
+    "ast_hash": "2a2541a308c6f06737281a1dc2fcf258",
+    "semantic_hash": ""
   },
   "vite.config.js": {
     "mtime": 1795761802.9009204,
@@ -786,15 +786,15 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795760621.9322402,
-    "seen": 1795761037.9437754,
-    "ast_hash": "f95240225a4b9c7704543959d0a07cbf",
+    "mtime": 1796735027.7451108,
+    "seen": 1796735050.207805,
+    "ast_hash": "068126843af2faeff592de5d73a9d59e",
     "semantic_hash": ""
   },
   "public/robots.txt": {
-    "mtime": 1788096864.861937,
-    "seen": 1795760393.4484367,
-    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "mtime": 1796735027.7476552,
+    "seen": 1796735050.207805,
+    "ast_hash": "6d3cc96862f6bf92f23abb77c0d86f7b",
     "semantic_hash": ""
   },
   "struktur.txt": {
@@ -1245,6 +1245,12 @@
     "mtime": 1795761627.9047184,
     "seen": 1795762400.2349172,
     "ast_hash": "dcec807a2ce2ec71f8f545fce7e98696",
+    "semantic_hash": ""
+  },
+  "public/favicon.png": {
+    "mtime": 1796735027.7076485,
+    "seen": 1796735050.207805,
+    "ast_hash": "acde7814c1de731d004d7ede4e42dab5",
     "semantic_hash": ""
   },
   "package-lock.json": {

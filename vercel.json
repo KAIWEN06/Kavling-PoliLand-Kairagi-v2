@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/progres.html", "destination": "/", "permanent": false },
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
